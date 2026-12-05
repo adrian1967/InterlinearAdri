@@ -47,8 +47,7 @@ async function chargerDictionnaireTBESG() {
   }
 }
 
-
-  let screen = "home"; // "home" | "gospels" | "chapters" | "read"
+  let screen = "portal"; // "portal" | "cults" | "landing" | "ideas" | "home" | "gospels" | "chapters" | "read"
   let selectedDocument = null;
   const documents = [
   {
@@ -930,8 +929,221 @@ function changeVerse(direction) {
   }
 </script>
 
-{#if screen === "home"}
+{#if screen === "portal"}
+
+  <main style="max-width: 500px; margin: 40px auto; padding: 24px; text-align: center;">
+
+
+<div style="text-align: right; margin-bottom: 20px;">
+  <select
+    aria-label="Select language"
+    bind:value={currentLanguage}
+    on:change={() => localStorage.setItem("interlinearAdri-language", currentLanguage)}
+    style="font-size: 16px; padding: 8px; border-radius: 8px;"
+  >
+    {#each languageOptions as language}
+      <option value={language.code}>{language.name}</option>
+    {/each}
+  </select>
+</div>
+
+
+
+    <h1 style="font-size: 32px; margin-top: 40px; margin-bottom: 8px;">
+      EXPLORE &amp;<br />
+      UNDERSTAND
+    </h1>
+
+    <p style="font-size: 20px; margin-top: 0;">
+      Series
+    </p>
+
+    <div style="display: grid; gap: 16px; margin-top: 48px; text-align: left;">
+
+      <a
+        href="https://nuclearenergyprogress.org"
+        target="_blank"
+        rel="noopener noreferrer"
+        style="display: block; padding: 24px; border-radius: 12px; background: #f0f0f0; color: #111; text-decoration: none;"
+      >
+        <div style="font-size: 12px; color: #777; margin-bottom: 8px;">
+          {translate(currentLanguage, 'navigation.project')} 01
+        </div>
+
+        <span style="font-size: 26px; margin-right: 12px;">⚛️</span>
+        <strong style="font-size: 22px;">Nuclear Energy Progress</strong>
+        <span style="font-size: 11px; color: #777; font-style: italic; margin-left: 12px;">
+  {translate(currentLanguage, 'navigation.newTab')}
+</span>
+        <span style="float: right; color: #666;">❯</span>
+      </a>
+
+      <button
+        type="button"
+        on:click={() => screen = "landing"}
+        style="display: block; width: 100%; text-align: left; font: inherit; color: #111; border: 0; background: #f0f0f0; padding: 24px; border-radius: 12px; cursor: pointer;"
+      >
+        <div style="font-size: 12px; color: #777; margin-bottom: 8px;">
+          {translate(currentLanguage, 'navigation.project')} 02
+        </div>
+
+        <span style="font-size: 26px; margin-right: 12px;">📚</span>
+        <strong style="font-size: 22px;">Great Books &amp; Great Ideas</strong>
+        <span style="float: right; color: #666;">❯</span>
+
+        <div style="font-size: 14px; color: #666; margin-top: 6px; margin-left: 46px;">
+          {translate(currentLanguage, 'navigation.westernWorld')}
+        </div>
+      </button>
+
+      <button
+        type="button"
+        on:click={() => screen = "cults"}
+        style="display: block; width: 100%; text-align: left; font: inherit; color: #111; border: 0; background: #f0f0f0; padding: 24px; border-radius: 12px; cursor: pointer;"
+      >
+        <div style="font-size: 12px; color: #777; margin-bottom: 8px;">
+          {translate(currentLanguage, 'navigation.project')} 03
+        </div>
+
+        <span style="font-size: 26px; margin-right: 12px;">🔍</span>
+        <strong style="font-size: 22px;">{translate(currentLanguage, 'navigation.studyOfCults')}</strong>
+        <span style="float: right; color: #666;">❯</span>
+      </button>
+
+
+      <button
+        type="button"
+        on:click={() => screen = "add-project"}
+        style="display: block; width: 100%; text-align: center; font: inherit; color: #555; border: 1px dashed #bbb; background: #fafafa; padding: 24px; border-radius: 12px; cursor: pointer;"
+      >
+        <span style="font-size: 26px; margin-right: 12px;">＋</span>
+        <strong style="font-size: 20px;">{translate(currentLanguage, 'navigation.addOwnProject')}</strong>
+      </button>
+
+
+    </div>
+
+  </main>
+
+{:else if screen === "add-project"}
+
+  <main style="max-width: 500px; margin: 40px auto; padding: 24px; text-align: center;">
+
+    <button
+      type="button"
+      on:click={() => screen = "portal"}
+      style="font-size: 18px; padding: 12px 20px; border-radius: 12px; cursor: pointer;"
+    >
+      ← {translate(currentLanguage, 'navigation.back')}
+    </button>
+
+    <h1 style="margin-top: 40px;">ADD YOUR OWN PROJECT</h1>
+
+    <p style="color: #777; font-style: italic;">
+      Coming soon...
+    </p>
+
+  </main>
+
+{:else if screen === "cults"}
+
+
+  <main style="max-width: 500px; margin: 40px auto; padding: 24px; text-align: center;">
+
+    <button
+      type="button"
+      on:click={() => screen = "portal"}
+      style="font-size: 18px; padding: 12px 20px; border-radius: 12px; cursor: pointer;"
+    >
+      ← {translate(currentLanguage, 'navigation.back')}
+    </button>
+
+    <h1 style="margin-top: 40px;">STUDY OF CULTS</h1>
+
+    <p style="color: #777; font-style: italic;">
+      Coming soon...
+    </p>
+
+  </main>
+
+{:else if screen === "landing"}
+
+
+  <main style="max-width: 500px; margin: 40px auto; padding: 24px; text-align: center;">
+
+<button
+  type="button"
+  on:click={() => screen = "portal"}
+  style="display: block; font-size: 18px; padding: 12px 20px; border-radius: 12px; cursor: pointer; margin-bottom: 16px;"
+>
+  ← {translate(currentLanguage, 'navigation.back')}
+</button>
+
+    <h1 style="font-size: 32px; margin-top: 40px; margin-bottom: 8px;">
+      GREAT BOOKS<br />
+      &amp; GREAT IDEAS
+    </h1>
+
+    <p style="font-size: 20px; margin-top: 0;">
+      of the Western World
+    </p>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 48px;">
+
+      <button
+        type="button"
+        on:click={() => screen = "home"}
+        style="padding: 28px 12px; border: 0; border-radius: 12px; background: #f0f0f0; color: #111; font-family: Georgia, serif; font-size: 22px; font-weight: bold; cursor: pointer;"
+      >
+        <span style="display: block; font-size: 36px; margin-bottom: 14px;">📚</span>
+        Great Books
+      </button>
+
+      <button
+        type="button"
+        on:click={() => screen = "ideas"}
+        style="padding: 28px 12px; border: 0; border-radius: 12px; background: #f0f0f0; color: #111; font-family: Georgia, serif; font-size: 22px; font-weight: bold; cursor: pointer;"
+      >
+        <span style="display: block; font-size: 36px; margin-bottom: 14px;">💡</span>
+        Great Ideas
+      </button>
+
+    </div>
+
+  </main>
+
+{:else if screen === "ideas"}
+
+  <main style="max-width: 500px; margin: 40px auto; padding: 24px; text-align: center;">
+
+    <button
+      type="button"
+      on:click={() => screen = "landing"}
+      style="font-size: 18px; padding: 12px 20px; border-radius: 12px; cursor: pointer;"
+    >
+      ← {translate(currentLanguage, 'navigation.back')}
+    </button>
+
+    <h1 style="margin-top: 40px;">GREAT IDEAS</h1>
+
+    <p style="color: #777; font-style: italic;">
+      Coming soon...
+    </p>
+
+  </main>
+
+{:else if screen === "home"}
+
   <main style="max-width: 400px; margin: 40px auto; padding: 24px; text-align: center;">
+
+<button
+  type="button"
+  on:click={() => screen = "landing"}
+  style="display: block; font-size: 18px; padding: 12px 20px; border-radius: 12px; cursor: pointer; margin-bottom: 16px;"
+>
+  ← {translate(currentLanguage, 'navigation.back')}
+</button>
+
   <div style="text-align: right; margin-bottom: 20px;">
   <select
     aria-label="Select language"
@@ -1261,13 +1473,14 @@ function changeVerse(direction) {
 
 <p class="lexicon-source-description">
   {#if dictionnaireActif === 'strong'}
-    Biblical lexicon by James Strong (1890).
+    <b>Strong's:</b> Biblical lexicon by James Strong (1890).
   {:else if dictionnaireActif === 'tbesg'}
-    Biblical Greek lexicon by STEPBible
+    <b>TBESG:</b> Biblical Greek lexicon by STEPBible
     (<b>T</b>ranslators <b>B</b>rief lexicon of
     <b>E</b>xtended <b>S</b>trongs for <b>G</b>reek).
   {/if}
 </p>
+
 
 
 {#if dictionnaireActif === 'strong'}
@@ -1702,14 +1915,14 @@ style:transform-origin="top left"
   border-color: #2563eb;
 }
 
-
 .lexicon-card .lexicon-source-description {
   color: #2563eb;
-  font-size: 11px;
+  font-size: 12px;
   font-style: italic;
   line-height: 1.4;
-  margin: -10px 0 14px 160px;
+  margin: -10px 0 14px 152px;
 }
+
 
 
   .lexicon-actions {

@@ -23,8 +23,19 @@
 "chapter": "CHAPTER",
 "chapter1Title": "The Logos, Life and Light",
 "chapter2Title": "The Witness",
+
 "additionalReference": "Additional reference",
-"comingSoon": "Coming soon"
+"comingSoon": "Coming soon",
+"project": "PROJECT",
+"greatBooks": "Great Books",
+"greatIdeas": "Great Ideas",
+"westernWorld": "of the Western World",
+"studyOfCults": "Study of Cults",
+"addOwnProject": "Add your own project",
+"newTab": "Opens in a new tab"
+
+
+
   },
   "manuscript": {
     "title": "Original Manuscript",
