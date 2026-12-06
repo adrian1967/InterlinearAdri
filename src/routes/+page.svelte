@@ -960,23 +960,40 @@ function changeVerse(direction) {
 
     <div style="display: grid; gap: 16px; margin-top: 48px; text-align: left;">
 
-      <a
-        href="https://nuclearenergyprogress.org"
-        target="_blank"
-        rel="noopener noreferrer"
-        style="display: block; padding: 24px; border-radius: 12px; background: #f0f0f0; color: #111; text-decoration: none;"
-      >
-        <div style="font-size: 12px; color: #777; margin-bottom: 8px;">
-          {translate(currentLanguage, 'navigation.project')} 01
-        </div>
+<a
+  href="https://nuclearenergyprogress.org"
+  target="_blank"
+  rel="noopener noreferrer"
+  style="display: block; padding: 24px; border-radius: 12px; background: #f0f0f0; color: #111; text-decoration: none;"
+>
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
 
-        <span style="font-size: 26px; margin-right: 12px;">⚛️</span>
-        <strong style="font-size: 22px;">Nuclear Energy Progress</strong>
-        <span style="font-size: 11px; color: #777; font-style: italic; margin-left: 12px;">
-  {translate(currentLanguage, 'navigation.newTab')}
-</span>
-        <span style="float: right; color: #666;">❯</span>
-      </a>
+    <span style="font-size: 12px; color: #777;">
+      {translate(currentLanguage, 'navigation.project')} 01
+    </span>
+
+    <span style="display: flex; align-items: center; gap: 12px;">
+      <span style="font-size: 11px; color: #777; font-style: italic;">
+        {translate(currentLanguage, 'navigation.newTab')}
+      </span>
+      <span style="color: #666;">❯</span>
+    </span>
+
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 12px;">
+    <span style="font-size: 26px;">⚛️</span>
+    <strong style="font-size: 22px;">Nuclear Energy Progress</strong>
+  </div>
+
+  <div style="font-size: 14px; color: #777; font-style: italic; margin-top: 6px; margin-left: 46px;">
+    {translate(currentLanguage, 'navigation.nuclearDescription')}
+  </div>
+
+</a>
+
+
+
 
       <button
         type="button"
@@ -988,7 +1005,7 @@ function changeVerse(direction) {
         </div>
 
         <span style="font-size: 26px; margin-right: 12px;">📚</span>
-        <strong style="font-size: 22px;">Great Books &amp; Great Ideas</strong>
+        <strong style="font-size: 22px;">{translate(currentLanguage, 'navigation.greatBooks')} &amp; {translate(currentLanguage, 'navigation.greatIdeas')}</strong>
         <span style="float: right; color: #666;">❯</span>
 
         <div style="font-size: 14px; color: #666; margin-top: 6px; margin-left: 46px;">
@@ -1071,6 +1088,21 @@ function changeVerse(direction) {
 
   <main style="max-width: 500px; margin: 40px auto; padding: 24px; text-align: center;">
 
+
+<div style="text-align: right; margin-bottom: 20px;">
+  <select
+    aria-label="Select language"
+    bind:value={currentLanguage}
+    on:change={() => localStorage.setItem("interlinearAdri-language", currentLanguage)}
+    style="font-size: 16px; padding: 8px; border-radius: 8px;"
+  >
+    {#each languageOptions as language}
+      <option value={language.code}>{language.name}</option>
+    {/each}
+  </select>
+</div>
+
+
 <button
   type="button"
   on:click={() => screen = "portal"}
@@ -1080,12 +1112,12 @@ function changeVerse(direction) {
 </button>
 
     <h1 style="font-size: 32px; margin-top: 40px; margin-bottom: 8px;">
-      GREAT BOOKS<br />
-      &amp; GREAT IDEAS
+      {translate(currentLanguage, 'navigation.greatBooks').toUpperCase()}<br />
+&amp; {translate(currentLanguage, 'navigation.greatIdeas').toUpperCase()}
     </h1>
 
     <p style="font-size: 20px; margin-top: 0;">
-      of the Western World
+      {translate(currentLanguage, 'navigation.westernWorld')}
     </p>
 
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 48px;">
@@ -1096,7 +1128,7 @@ function changeVerse(direction) {
         style="padding: 28px 12px; border: 0; border-radius: 12px; background: #f0f0f0; color: #111; font-family: Georgia, serif; font-size: 22px; font-weight: bold; cursor: pointer;"
       >
         <span style="display: block; font-size: 36px; margin-bottom: 14px;">📚</span>
-        Great Books
+        {translate(currentLanguage, 'navigation.greatBooks')}
       </button>
 
       <button
@@ -1105,7 +1137,7 @@ function changeVerse(direction) {
         style="padding: 28px 12px; border: 0; border-radius: 12px; background: #f0f0f0; color: #111; font-family: Georgia, serif; font-size: 22px; font-weight: bold; cursor: pointer;"
       >
         <span style="display: block; font-size: 36px; margin-bottom: 14px;">💡</span>
-        Great Ideas
+        {translate(currentLanguage, 'navigation.greatIdeas')}
       </button>
 
     </div>
