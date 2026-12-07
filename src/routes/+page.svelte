@@ -433,6 +433,7 @@ function stopManuscriptDrag() {
   let currentVerseNum = 1;
 
   import { translate } from '$lib/i18n';
+  import BookReader from '$lib/great-books/BookReader.svelte';
   import { getLexiconEntry } from '$lib/lexicon/index.js';
   import { marked } from 'marked';
   import DOMPurify from 'isomorphic-dompurify';
@@ -960,10 +961,12 @@ function changeVerse(direction) {
 
     <div style="display: grid; gap: 16px; margin-top: 48px; text-align: left;">
 
+
 <a
   href="https://nuclearenergyprogress.org"
   target="_blank"
   rel="noopener noreferrer"
+
   style="display: block; padding: 24px; border-radius: 12px; background: #f0f0f0; color: #111; text-decoration: none;"
 >
   <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
@@ -1144,7 +1147,24 @@ function changeVerse(direction) {
 
   </main>
 
+{:else if screen === "library"}
+
+  <main style="max-width: 800px; margin: 40px auto; padding: 24px;">
+
+    <button
+      type="button"
+      on:click={() => screen = "home"}
+      style="font-size: 18px; padding: 12px 20px; border-radius: 12px; cursor: pointer;"
+    >
+      ← {translate(currentLanguage, 'navigation.back')}
+    </button>
+
+    <BookReader {currentLanguage} />
+
+  </main>
+
 {:else if screen === "ideas"}
+
 
   <main style="max-width: 500px; margin: 40px auto; padding: 24px; text-align: center;">
 
@@ -1201,7 +1221,25 @@ function changeVerse(direction) {
     {verseTitle}
   </div>
 </button>
+
+
+<button
+  type="button"
+  on:click={() => screen = "library"}
+  style="display: block; width: 100%; text-align: left; font: inherit; color: #111; border: 0; background: #f0f0f0; padding: 20px; margin-top: 24px; border-radius: 12px; cursor: pointer;"
+>
+  <span style="font-size: 26px; margin-right: 12px;">📚</span>
+  <strong style="font-size: 20px;">{translate(currentLanguage, 'navigation.library')}</strong>
+
+  <span style="float: right; color: #666;">❯</span>
+  <div style="font-size: 14px; color: #777; font-style: italic; margin-top: 6px; margin-left: 46px;">
+    {translate(currentLanguage, 'navigation.completeVolumes')}
+  </div>
+</button>
+
+
     <div style="display: grid; gap: 12px; margin-top: 36px; text-align: left;">
+
   {#each [
 
 [translate(currentLanguage, 'navigation.antiquity'), translate(currentLanguage, 'navigation.antiquityDescription')],

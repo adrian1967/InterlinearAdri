@@ -32,7 +32,12 @@
 "studyOfCults": "Estudo das seitas",
 "addOwnProject": "Adicione seu próprio projeto",
 "newTab": "Abre em nova aba",
-"nuclearDescription": "Um site dedicado aos reatores nucleares"
+"nuclearDescription": "Um site dedicado aos reatores nucleares",
+"library": "Biblioteca dos Grandes Livros",
+"completeVolumes": "Volumes completos",
+"openLocalVolume": "Abrir um volume local",
+"noVolumeSelected": "Nenhum volume selecionado"
+
   },
   "manuscript": {
     "title": "Manuscrito original",

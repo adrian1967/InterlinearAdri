@@ -33,8 +33,11 @@
 "studyOfCults": "Study of Cults",
 "addOwnProject": "Add your own project",
 "newTab": "Opens in a new tab",
-"nuclearDescription": "A website dedicated to nuclear reactors"
-
+"nuclearDescription": "A website dedicated to nuclear reactors",
+"library": "Great Books Library",
+"completeVolumes": "Complete volumes",
+"openLocalVolume": "Open a local volume",
+"noVolumeSelected": "No volume selected"
 
 
   },

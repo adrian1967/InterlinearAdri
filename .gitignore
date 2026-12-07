@@ -26,3 +26,6 @@ vite.config.ts.timestamp-*
 /src/lib/assets/vaticanus/
 /data-local/
 /static/lexicons/
+# Private book collections - never commit
+/private-library/
+/static/private-library/

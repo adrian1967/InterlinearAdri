@@ -32,8 +32,14 @@
 "studyOfCults": "Étude des sectes",
 "addOwnProject": "Ajouter votre propre projet",
 "newTab": "Nouvel onglet",
-"nuclearDescription": "Un site consacré aux réacteurs nucléaires"
+"nuclearDescription": "Un site consacré aux réacteurs nucléaires",
+"library": "Bibliothèque des Grands Livres",
+"completeVolumes": "Volumes complets",
+"openLocalVolume": "Ouvrir un volume local",
+"noVolumeSelected": "Aucun volume sélectionné"
   },
+
+
   "manuscript": {
     "title": "Manuscrit original",
     "transcription": "Transcription diplomatique",
