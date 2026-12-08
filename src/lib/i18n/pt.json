@@ -43,5 +43,17 @@
     "title": "Manuscrito original",
     "transcription": "Transcrição diplomática",
     "notes": "Notas do manuscrito"
-  }
+  },
+
+"workDetails": {
+  "read": "Ler a obra",
+  "readDescription": "Edições, traduções e coleções",
+  "original": "Explorar o texto original",
+  "originalDescription": "Versões originais e leitura interlinear",
+  "sources": "Explorar as fontes históricas",
+  "sourcesDescription": "Manuscritos, fac-símiles e transcrições",
+  "study": "Aprofundar o estudo da obra",
+  "studyDescription": "Comentários, estudos e grandes ideias"
+}
+
 }

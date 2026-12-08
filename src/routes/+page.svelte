@@ -54,6 +54,8 @@ async function chargerDictionnaireTBESG() {
 
 let selectedWorkId = null;
 
+let selectedSectionId = null;
+
 $: selectedAuthor = getAuthorById(selectedAuthorId);
 
   const documents = [
@@ -443,7 +445,7 @@ function stopManuscriptDrag() {
   import BookReader from '$lib/great-books/BookReader.svelte';
   import AuthorList from '$lib/great-books/AuthorList.svelte';
   import WorkList from '$lib/great-books/WorkList.svelte';
-
+import WorkDetails from '$lib/great-books/WorkDetails.svelte';
 import {
   historicalPeriods,
   getAuthorById
@@ -1200,6 +1202,29 @@ function changeVerse(direction) {
 
   </main>
 
+{:else if screen === "work-details"}
+
+  <main style="max-width: 400px; margin: 40px auto; padding: 24px; text-align: center;">
+
+    <button
+      type="button"
+      on:click={() => screen = "works"}
+      style="display: block; font-size: 18px; padding: 12px 20px; border-radius: 12px; cursor: pointer; margin-bottom: 16px;"
+    >
+      ← {translate(currentLanguage, 'navigation.back')}
+    </button>
+
+    <WorkDetails
+      {currentLanguage}
+      workId={selectedWorkId}
+      onSelectSection={(sectionId) => {
+        selectedSectionId = sectionId;
+      }}
+    />
+
+  </main>
+
+
 {:else if screen === "works"}
 
   <main style="max-width: 400px; margin: 40px auto; padding: 24px; text-align: center;">
@@ -1222,13 +1247,15 @@ function changeVerse(direction) {
         {selectedAuthor.originalName}
       </p>
 
-      <WorkList
-        {currentLanguage}
-        authorId={selectedAuthorId}
-        onSelectWork={(workId) => {
-          selectedWorkId = workId;
-        }}
-      />
+<WorkList
+  {currentLanguage}
+  authorId={selectedAuthorId}
+  onSelectWork={(workId) => {
+    selectedWorkId = workId;
+    selectedSectionId = null;
+    screen = "work-details";
+  }}
+/>
 
     {/if}
 

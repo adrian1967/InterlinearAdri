@@ -45,5 +45,16 @@
     "title": "Original Manuscript",
     "transcription": "Diplomatic Transcription",
     "notes": "Manuscript Notes"
-  }
+  },
+
+"workDetails": {
+  "read": "Read the work",
+  "readDescription": "Editions, translations and collections",
+  "original": "Explore the original text",
+  "originalDescription": "Original versions and interlinear reading",
+  "sources": "Explore historical sources",
+  "sourcesDescription": "Manuscripts, facsimiles and transcriptions",
+  "study": "Study the work",
+  "studyDescription": "Commentaries, studies and great ideas"
+}
 }
