@@ -49,6 +49,13 @@ async function chargerDictionnaireTBESG() {
 
   let screen = "portal"; // "portal" | "cults" | "landing" | "ideas" | "home" | "gospels" | "chapters" | "read"
   let selectedDocument = null;
+  let selectedPeriodId = 'antiquity';
+  let selectedAuthorId = null;
+
+let selectedWorkId = null;
+
+$: selectedAuthor = getAuthorById(selectedAuthorId);
+
   const documents = [
   {
     title: "Diplomatic Transcription",
@@ -434,6 +441,15 @@ function stopManuscriptDrag() {
 
   import { translate } from '$lib/i18n';
   import BookReader from '$lib/great-books/BookReader.svelte';
+  import AuthorList from '$lib/great-books/AuthorList.svelte';
+  import WorkList from '$lib/great-books/WorkList.svelte';
+
+import {
+  historicalPeriods,
+  getAuthorById
+} from '$lib/great-books/library-catalog.js';
+
+
   import { getLexiconEntry } from '$lib/lexicon/index.js';
   import { marked } from 'marked';
   import DOMPurify from 'isomorphic-dompurify';
@@ -1184,6 +1200,72 @@ function changeVerse(direction) {
 
   </main>
 
+{:else if screen === "works"}
+
+  <main style="max-width: 400px; margin: 40px auto; padding: 24px; text-align: center;">
+
+    <button
+      type="button"
+      on:click={() => screen = "authors"}
+      style="display: block; font-size: 18px; padding: 12px 20px; border-radius: 12px; cursor: pointer; margin-bottom: 16px;"
+    >
+      ← {translate(currentLanguage, 'navigation.back')}
+    </button>
+
+    {#if selectedAuthor}
+
+      <h1>
+        {selectedAuthor.names[currentLanguage] ?? selectedAuthor.names.en ?? selectedAuthor.originalName}
+      </h1>
+
+      <p style="font-size: 20px; color: #777;">
+        {selectedAuthor.originalName}
+      </p>
+
+      <WorkList
+        {currentLanguage}
+        authorId={selectedAuthorId}
+        onSelectWork={(workId) => {
+          selectedWorkId = workId;
+        }}
+      />
+
+    {/if}
+
+  </main>
+
+{:else if screen === "authors"}
+
+  <main style="max-width: 400px; margin: 40px auto; padding: 24px; text-align: center;">
+
+    <button
+      type="button"
+      on:click={() => screen = "home"}
+      style="display: block; font-size: 18px; padding: 12px 20px; border-radius: 12px; cursor: pointer; margin-bottom: 16px;"
+    >
+      ← {translate(currentLanguage, 'navigation.back')}
+    </button>
+
+    <h1>
+      {translate(
+        currentLanguage,
+        historicalPeriods.find(period => period.id === selectedPeriodId).titleKey
+      )}
+    </h1>
+
+<AuthorList
+  {currentLanguage}
+  periodId={selectedPeriodId}
+  onSelectAuthor={(authorId) => {
+    selectedAuthorId = authorId;
+    selectedWorkId = null;
+    screen = "works";
+  }}
+/>
+
+  </main>
+
+
 {:else if screen === "home"}
 
   <main style="max-width: 400px; margin: 40px auto; padding: 24px; text-align: center;">
@@ -1240,31 +1322,35 @@ function changeVerse(direction) {
 
     <div style="display: grid; gap: 12px; margin-top: 36px; text-align: left;">
 
-  {#each [
 
-[translate(currentLanguage, 'navigation.antiquity'), translate(currentLanguage, 'navigation.antiquityDescription')],
-[translate(currentLanguage, 'navigation.newTestament'), translate(currentLanguage, 'navigation.newTestamentDescription')],
-[translate(currentLanguage, 'navigation.lateAntiquity'), translate(currentLanguage, 'navigation.lateAntiquityDescription')],
-[translate(currentLanguage, 'navigation.renaissance'), translate(currentLanguage, 'navigation.renaissanceDescription')],
-[translate(currentLanguage, 'navigation.modern'), translate(currentLanguage, 'navigation.modernDescription')]
+{#each historicalPeriods as category (category.id)}
 
+  <button
+    type="button"
 
-  ] as category, categoryIndex}
+on:click={() => {
+  if (category.id === 'new-testament') {
+    screen = "gospels";
+  } else if (category.id === 'antiquity') {
+    selectedPeriodId = category.id;
+    selectedAuthorId = null;
+    screen = "authors";
+  }
+}}
+    style="display: block; width: 100%; text-align: left; font: inherit; color: inherit; border: 0; background: #f0f0f0; padding: 24px; border-radius: 12px; cursor: pointer;"
+  >
+    <span style="font-size: 26px; margin-right: 14px;">{category.icon}</span>
+    <strong style="font-size: 20px;">{translate(currentLanguage, category.titleKey)}</strong>
+    <span style="float: right; color: #666; font-size: 30px;">❯</span>
 
-<button
-  type="button"
-  on:click={() => { if (categoryIndex === 1) screen = "gospels"; }}
-  style="display: block; width: 100%; text-align: left; font: inherit; color: inherit; border: 0; background: #f0f0f0; padding: 24px; border-radius: 12px; cursor: pointer;"
->
-  <span style="font-size: 26px; margin-right: 14px;">{["🏛️", "📖", "📜", "📚", "🌍"][categoryIndex]}</span><strong style="font-size: 20px;">{category[0]}</strong><span style="float: right; color: #666; font-size: 30px;">❯</span>
-  
     <span style="display: block; font-size: 14px; color: #666; margin-top: 5px; margin-left: 50px;">
-    {category[1]}
-  </span>
-</button>
+      {translate(currentLanguage, category.descriptionKey)}
+    </span>
+  </button>
+
+{/each}
 
 
-  {/each}
 </div>
   </main>
 {:else if screen === "gospels"}
