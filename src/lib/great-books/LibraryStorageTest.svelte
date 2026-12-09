@@ -7,6 +7,9 @@
     deleteVolume
   } from './library-storage.js';
 
+import { runResourceLinksTests } from './resource-links-test.js';
+
+
   let results = [];
   let running = false;
 
@@ -83,6 +86,35 @@
       running = false;
     }
   }
+
+
+let resourceLinksTestRunning = false;
+let resourceLinksTestResults = [];
+
+async function handleResourceLinksTests() {
+  if (resourceLinksTestRunning) return;
+
+  resourceLinksTestRunning = true;
+  resourceLinksTestResults = [];
+
+  try {
+    resourceLinksTestResults =
+      await runResourceLinksTests();
+
+  } catch (error) {
+    resourceLinksTestResults = [
+      {
+        name: 'Unexpected error: ' + error.message,
+        passed: false
+      }
+    ];
+
+  } finally {
+    resourceLinksTestRunning = false;
+  }
+}
+
+
 </script>
 
 <section class="storage-test">
@@ -110,6 +142,46 @@
   {/each}
 
 </section>
+
+
+<section style="margin-top: 20px;">
+
+  <h3>Local Resource Links Test</h3>
+
+  <button
+    type="button"
+    disabled={resourceLinksTestRunning}
+    on:click={handleResourceLinksTests}
+  >
+    {resourceLinksTestRunning
+      ? 'Running tests...'
+      : 'Run resource links tests'}
+  </button>
+
+  {#if resourceLinksTestResults.length > 0}
+
+    <p>
+      <strong>
+        {resourceLinksTestResults.filter(
+          result => result.passed
+        ).length}
+        /
+        {resourceLinksTestResults.length}
+        tests passed
+      </strong>
+    </p>
+
+    {#each resourceLinksTestResults as result}
+      <p style:color={result.passed ? '#16803c' : '#c62828'}>
+        {result.passed ? 'PASS' : 'FAIL'}
+        — {result.name}
+      </p>
+    {/each}
+
+  {/if}
+
+</section>
+
 
 <style>
   .storage-test {
