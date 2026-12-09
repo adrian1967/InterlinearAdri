@@ -451,6 +451,7 @@ function stopManuscriptDrag() {
 
   import { translate } from '$lib/i18n';
   import BookReader from '$lib/great-books/BookReader.svelte';
+import LibraryStorageTest from '$lib/great-books/LibraryStorageTest.svelte';
   import AuthorList from '$lib/great-books/AuthorList.svelte';
   import WorkList from '$lib/great-books/WorkList.svelte';
 import WorkDetails from '$lib/great-books/WorkDetails.svelte';
@@ -1187,6 +1188,9 @@ function changeVerse(direction) {
     </button>
 
     <BookReader {currentLanguage} />
+
+<LibraryStorageTest />
+
 
   </main>
 
