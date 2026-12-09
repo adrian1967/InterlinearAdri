@@ -56,5 +56,29 @@
   "sourcesDescription": "Manuscripts, facsimiles and transcriptions",
   "study": "Study the work",
   "studyDescription": "Commentaries, studies and great ideas"
+},
+
+"resources": {
+  "noResources": "No resources listed yet.",
+"openResource": "Open resource",
+  "publicDomain": "Public domain",
+  "openLicense": "Open license",
+  "restricted": "Rights reserved",
+  "unverified": "Rights to be verified",
+  "types": {
+    "manuscript": "Manuscript or historical witness",
+    "facsimile": "Facsimile",
+    "diplomatic-transcription": "Diplomatic transcription",
+    "original-text": "Original-language text",
+    "critical-edition": "Critical edition",
+    "critical-apparatus": "Critical apparatus",
+    "interlinear": "Interlinear reading",
+    "translation": "Translation",
+    "commentary": "Commentary",
+    "lexicon": "Dictionary or lexicon",
+    "study": "Study",
+    "bibliography": "Bibliography"
+  }
 }
+
 }

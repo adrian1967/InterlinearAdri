@@ -55,6 +55,30 @@
   "sourcesDescription": "Manuscrits, fac-similés et transcriptions",
   "study": "Approfondir l’œuvre",
   "studyDescription": "Commentaires, études et grandes idées"
+},
+
+"resources": {
+  "noResources": "Aucune ressource répertoriée pour le moment.",
+"openResource": "Ouvrir la ressource",
+  "publicDomain": "Domaine public",
+  "openLicense": "Licence ouverte",
+  "restricted": "Droits réservés",
+  "unverified": "Droits à vérifier",
+  "types": {
+    "manuscript": "Manuscrit ou témoin historique",
+    "facsimile": "Fac-similé",
+    "diplomatic-transcription": "Transcription diplomatique",
+    "original-text": "Texte en langue originale",
+    "critical-edition": "Édition critique",
+    "critical-apparatus": "Apparat critique",
+    "interlinear": "Lecture interlinéaire",
+    "translation": "Traduction",
+    "commentary": "Commentaire",
+    "lexicon": "Dictionnaire ou lexique",
+    "study": "Étude",
+    "bibliography": "Bibliographie"
+  }
 }
+
 
 }

@@ -56,6 +56,14 @@ let selectedWorkId = null;
 
 let selectedSectionId = null;
 
+const resourceSectionTitleKeys = {
+  reading: 'workDetails.read',
+  original: 'workDetails.original',
+  'historical-sources': 'workDetails.sources',
+  study: 'workDetails.study'
+};
+
+
 $: selectedAuthor = getAuthorById(selectedAuthorId);
 
   const documents = [
@@ -446,6 +454,7 @@ function stopManuscriptDrag() {
   import AuthorList from '$lib/great-books/AuthorList.svelte';
   import WorkList from '$lib/great-books/WorkList.svelte';
 import WorkDetails from '$lib/great-books/WorkDetails.svelte';
+import ResourceList from '$lib/great-books/ResourceList.svelte';
 import {
   historicalPeriods,
   getAuthorById
@@ -1202,6 +1211,34 @@ function changeVerse(direction) {
 
   </main>
 
+{:else if screen === "resources"}
+
+  <main style="max-width: 400px; margin: 40px auto; padding: 24px; text-align: center;">
+
+    <button
+      type="button"
+      on:click={() => screen = "work-details"}
+      style="display: block; font-size: 18px; padding: 12px 20px; border-radius: 12px; cursor: pointer; margin-bottom: 16px;"
+    >
+      ← {translate(currentLanguage, 'navigation.back')}
+    </button>
+
+    <h1>
+      {translate(
+        currentLanguage,
+        resourceSectionTitleKeys[selectedSectionId]
+      )}
+    </h1>
+
+    <ResourceList
+      {currentLanguage}
+      workId={selectedWorkId}
+      sectionId={selectedSectionId}
+    />
+
+  </main>
+
+
 {:else if screen === "work-details"}
 
   <main style="max-width: 400px; margin: 40px auto; padding: 24px; text-align: center;">
@@ -1214,15 +1251,18 @@ function changeVerse(direction) {
       ← {translate(currentLanguage, 'navigation.back')}
     </button>
 
-    <WorkDetails
-      {currentLanguage}
-      workId={selectedWorkId}
-      onSelectSection={(sectionId) => {
-        selectedSectionId = sectionId;
-      }}
-    />
+<WorkDetails
+  {currentLanguage}
+  workId={selectedWorkId}
+  onSelectSection={(sectionId) => {
+    selectedSectionId = sectionId;
+    screen = "resources";
+  }}
+/>
+
 
   </main>
+
 
 
 {:else if screen === "works"}
