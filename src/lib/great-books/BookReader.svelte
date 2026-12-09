@@ -2,7 +2,6 @@
 <script>
   import DOMPurify from 'isomorphic-dompurify';
   import { translate } from '$lib/i18n';
-
 import {
   saveVolume,
   getVolumeMetadata,
@@ -10,10 +9,9 @@ import {
   renameVolume,
   deleteVolume
 } from './library-storage.js';
-
-
-
 import { onMount } from 'svelte';
+import VolumeAssociations from './VolumeAssociations.svelte';
+
 
   export let currentLanguage = 'en';
 
@@ -27,10 +25,17 @@ let saving = false;
 let storedVolumes = [];
 
 let managedVolumeId = null;
-
+let associationVolumeId = null;
 function toggleVolumeMenu(volumeId) {
   managedVolumeId =
     managedVolumeId === volumeId
+      ? null
+      : volumeId;
+}
+
+function toggleVolumeAssociations(volumeId) {
+  associationVolumeId =
+    associationVolumeId === volumeId
       ? null
       : volumeId;
 }
@@ -427,6 +432,14 @@ aria-label={translate(currentLanguage, 'localLibrary.manageVolume')}
 
 <button
   type="button"
+  disabled={saving}
+  on:click={() => toggleVolumeAssociations(volume.id)}
+>
+  🔗 Resource associations
+</button>
+
+<button
+  type="button"
   class="delete-option"
   disabled={saving}
   on:click={() => handleDeleteVolume(volume)}
@@ -440,9 +453,11 @@ aria-label={translate(currentLanguage, 'localLibrary.manageVolume')}
 
   {/if}
 
+{#if associationVolumeId === volume.id}
+  <VolumeAssociations volumeId={volume.id} />
+{/if}
+
 </div>
-
-
 
   {:else}
 
