@@ -56,6 +56,9 @@ let selectedWorkId = null;
 
 let selectedSectionId = null;
 
+let selectedLocalVolumeId = null;
+
+
 const resourceSectionTitleKeys = {
   reading: 'workDetails.read',
   original: 'workDetails.original',
@@ -1194,6 +1197,31 @@ function changeVerse(direction) {
 
   </main>
 
+
+{:else if screen === "local-volume-reader"}
+
+  <main style="max-width: 800px; margin: 40px auto; padding: 24px;">
+
+    <button
+      type="button"
+      on:click={() => {
+        selectedLocalVolumeId = null;
+        screen = "resources";
+      }}
+      style="display: block; font-size: 18px; padding: 12px 20px; margin-bottom: 24px;"
+    >
+      ← {translate(currentLanguage, 'navigation.back')}
+    </button>
+
+    <BookReader
+      {currentLanguage}
+      initialVolumeId={selectedLocalVolumeId}
+    />
+
+  </main>
+
+
+
 {:else if screen === "ideas"}
 
 
@@ -1234,11 +1262,16 @@ function changeVerse(direction) {
       )}
     </h1>
 
-    <ResourceList
-      {currentLanguage}
-      workId={selectedWorkId}
-      sectionId={selectedSectionId}
-    />
+<ResourceList
+  {currentLanguage}
+  workId={selectedWorkId}
+  sectionId={selectedSectionId}
+  onOpenLocalVolume={(volumeId) => {
+    selectedLocalVolumeId = volumeId;
+    screen = "local-volume-reader";
+  }}
+/>
+
 
   </main>
 

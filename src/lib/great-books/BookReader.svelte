@@ -15,6 +15,7 @@ import VolumeAssociations from './VolumeAssociations.svelte';
 
   export let currentLanguage = 'en';
 
+export let initialVolumeId = null;
 
   let fileName = "";
   let bookText = "";
@@ -175,9 +176,12 @@ async function refreshLibrary() {
   }
 }
 
+onMount(async () => {
+  await refreshLibrary();
 
-onMount(() => {
-  refreshLibrary();
+  if (initialVolumeId) {
+    await openStoredVolume(initialVolumeId);
+  }
 });
 
 async function openStoredVolume(volumeId) {
@@ -435,7 +439,9 @@ aria-label={translate(currentLanguage, 'localLibrary.manageVolume')}
   disabled={saving}
   on:click={() => toggleVolumeAssociations(volume.id)}
 >
-  🔗 Resource associations
+  
+🔗 {translate(currentLanguage, 'resourceAssociations.title')}
+
 </button>
 
 <button
@@ -454,8 +460,14 @@ aria-label={translate(currentLanguage, 'localLibrary.manageVolume')}
   {/if}
 
 {#if associationVolumeId === volume.id}
-  <VolumeAssociations volumeId={volume.id} />
+  
+<VolumeAssociations
+  volumeId={volume.id}
+  currentLanguage={currentLanguage}
+/>
+
 {/if}
+
 
 </div>
 

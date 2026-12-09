@@ -103,6 +103,35 @@
   "volumeSaved": "Volume saved locally.",
   "volumeLoaded": "Volume loaded from local library.",
   "error": "Error"
+},
+
+"resourceAssociations": {
+  "title": "Resource associations",
+  "count": "Associations",
+  "loading": "Loading...",
+  "empty": "No resource associations yet.",
+  "addAssociation": "Add a resource association",
+  "historicalPeriod": "Historical period",
+  "selectPeriod": "Select a historical period",
+  "author": "Author",
+  "selectAuthor": "Select an author",
+  "work": "Work",
+  "selectWork": "Select a work",
+  "edition": "Edition or resource",
+  "selectResource": "Select a resource",
+  "selectedResource": "Selected resource",
+  "associate": "Associate resource with volume",
+  "saving": "Saving association...",
+  "saved": "Resource association saved successfully.",
+  "remove": "Remove association",
+  "removePrompt": "Remove this resource association?",
+  "volumePreserved": "The local volume will not be deleted.",
+  "removed": "Resource association removed successfully.",
+  "resourceNotFound": "Selected resource not found.",
+  "checkingAvailability": "Checking local availability...",
+  "availabilityError": "Unable to check local availability.",
+  "availableLocally": "Available in your personal library",
+  "noLocalVolume": "No associated local volume."
 }
 
 

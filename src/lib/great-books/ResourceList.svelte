@@ -1,20 +1,116 @@
 
 <script>
-
-import {
-  getResourcesBySection,
-  RIGHTS_STATUS,
-  canOpenExternalResource
-} from './resource-catalog.js';
+  import {
+    getResourcesBySection,
+    RIGHTS_STATUS,
+    canOpenExternalResource
+  } from './resource-catalog.js';
 
   import { translate } from '$lib/i18n';
+  import { onMount } from 'svelte';
+
+  import {
+    getResourceLinksByResource,
+    getVolumeMetadata
+  } from './library-storage.js';
 
   export let currentLanguage = 'en';
   export let workId = null;
   export let sectionId = null;
 
+  export let onOpenLocalVolume = () => {};
+
+  // --------------------------------
+  // LOCAL RESOURCE AVAILABILITY
+  // --------------------------------
+
+  let localVolumesByResource = {};
+  let localAvailabilityLoading = false;
+  let localAvailabilityError = '';
+
+  let componentMounted = false;
+  let availabilityRequestId = 0;
+
   $: sectionResources =
     getResourcesBySection(workId, sectionId);
+
+  // --------------------------------
+  // FIND ASSOCIATED LOCAL VOLUMES
+  // --------------------------------
+
+  async function refreshLocalAvailability(resourceList) {
+    const requestId = ++availabilityRequestId;
+
+    localAvailabilityLoading = true;
+    localAvailabilityError = '';
+    localVolumesByResource = {};
+
+    try {
+      const localVolumes = await getVolumeMetadata();
+
+      const volumesById = new Map(
+        localVolumes.map(volume => [
+          volume.id,
+          volume
+        ])
+      );
+
+      const entries = await Promise.all(
+        resourceList.map(async resource => {
+          const links =
+            await getResourceLinksByResource(
+              resource.id
+            );
+
+          const availableVolumes = links
+            .filter(link =>
+              volumesById.has(link.volumeId)
+            )
+            .map(link => ({
+              linkId: link.id,
+              volumeId: link.volumeId,
+              locator: link.locator,
+              title: volumesById.get(
+                link.volumeId
+              ).title
+            }));
+
+          return [
+            resource.id,
+            availableVolumes
+          ];
+        })
+      );
+
+      if (
+        componentMounted &&
+        requestId === availabilityRequestId
+      ) {
+        localVolumesByResource =
+          Object.fromEntries(entries);
+      }
+
+    } catch (error) {
+      if (
+        componentMounted &&
+        requestId === availabilityRequestId
+      ) {
+        localAvailabilityError = error.message;
+      }
+
+    } finally {
+      if (
+        componentMounted &&
+        requestId === availabilityRequestId
+      ) {
+        localAvailabilityLoading = false;
+      }
+    }
+  }
+
+  // --------------------------------
+  // RESOURCE RIGHTS
+  // --------------------------------
 
   function getRightsLabel(status) {
     switch (status) {
@@ -30,6 +126,23 @@ import {
       default:
         return 'resources.unverified';
     }
+  }
+
+  // --------------------------------
+  // COMPONENT INITIALIZATION
+  // --------------------------------
+
+  onMount(() => {
+    componentMounted = true;
+
+    return () => {
+      componentMounted = false;
+      availabilityRequestId++;
+    };
+  });
+
+  $: if (componentMounted) {
+    refreshLocalAvailability(sectionResources);
   }
 </script>
 
@@ -64,23 +177,99 @@ import {
       </div>
 
       {#if resource.edition}
+
         <div class="edition">
           {resource.edition}
         </div>
+
       {/if}
 
-{#if canOpenExternalResource(resource)}
+      <!-- LOCAL RESOURCE AVAILABILITY -->
 
-  <a
-    class="resource-link"
-    href={resource.access.location}
-    target="_blank"
-    rel="noopener noreferrer"
-  >
-    ↗ {translate(currentLanguage, 'resources.openResource')}
-  </a>
+      <div class="local-availability">
 
-{/if}
+        {#if localAvailabilityLoading}
+
+          <p class="local-status">
+            {translate(
+              currentLanguage,
+              'resourceAssociations.checkingAvailability'
+            )}
+          </p>
+
+        {:else if localAvailabilityError}
+
+          <p class="local-error">
+            {translate(
+              currentLanguage,
+              'resourceAssociations.availabilityError'
+            )}
+            {localAvailabilityError}
+          </p>
+
+        {:else if localVolumesByResource[resource.id]?.length}
+
+          <p class="local-available">
+            ✓ {translate(
+              currentLanguage,
+              'resourceAssociations.availableLocally'
+            )}
+          </p>
+
+          {#each localVolumesByResource[resource.id] as localVolume (localVolume.linkId)}
+
+            <button
+              type="button"
+              class="local-volume"
+              on:click={() => onOpenLocalVolume(localVolume.volumeId)}
+            >
+              <span class="local-volume-heading">
+                <strong>📖 {localVolume.title}</strong>
+                <span class="local-volume-arrow">❯</span>
+              </span>
+
+              {#if localVolume.locator}
+
+                <span class="local-locator">
+                  {localVolume.locator}
+                </span>
+
+              {/if}
+
+            </button>
+
+          {/each}
+
+        {:else}
+
+          <p class="local-status">
+            {translate(
+              currentLanguage,
+              'resourceAssociations.noLocalVolume'
+            )}
+          </p>
+
+        {/if}
+
+      </div>
+
+      <!-- EXTERNAL RESOURCE ACCESS -->
+
+      {#if canOpenExternalResource(resource)}
+
+        <a
+          class="resource-link"
+          href={resource.access.location}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ↗ {translate(
+            currentLanguage,
+            'resources.openResource'
+          )}
+        </a>
+
+      {/if}
 
     </article>
 
@@ -150,24 +339,89 @@ import {
     color: #777;
   }
 
+  .resource-link {
+    display: block;
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: #fff;
+    color: #333;
+    font-size: 16px;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
 
-.resource-link {
-  display: block;
-  margin-top: 16px;
-  padding: 12px 16px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  background: #fff;
-  color: #333;
-  font-size: 16px;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-}
+  .resource-link:hover {
+    background: #e8e8e8;
+  }
 
-.resource-link:hover {
-  background: #e8e8e8;
-}
+  .local-availability {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #cccccc;
+  }
 
+  .local-status {
+    font-size: 13px;
+    color: #777777;
+    margin: 4px 0;
+  }
 
+  .local-available {
+    font-size: 14px;
+    font-weight: 500;
+    color: #16803c;
+    margin: 4px 0 10px;
+  }
+
+  .local-volume {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px;
+    margin-top: 8px;
+    background: #ffffff;
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+
+  .local-locator {
+    font-size: 13px;
+    color: #666666;
+  }
+
+  .local-error {
+    font-size: 13px;
+    color: #c62828;
+  }
+
+  button.local-volume {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+    font-family: inherit;
+    color: #111111;
+    cursor: pointer;
+  }
+
+  button.local-volume:hover {
+    background: #e8e8e8;
+  }
+
+  .local-volume-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .local-volume-arrow {
+    color: #666666;
+    flex-shrink: 0;
+  }
 </style>

@@ -102,8 +102,35 @@
   "volumeSaved": "Volume enregistré localement.",
   "volumeLoaded": "Volume chargé depuis la bibliothèque locale.",
   "error": "Erreur"
+},
+
+"resourceAssociations": {
+  "title": "Associations aux œuvres",
+  "count": "Associations",
+  "loading": "Chargement...",
+  "empty": "Aucune ressource associée pour l'instant.",
+  "addAssociation": "Ajouter une association",
+  "historicalPeriod": "Période historique",
+  "selectPeriod": "Sélectionner une période historique",
+  "author": "Auteur",
+  "selectAuthor": "Sélectionner un auteur",
+  "work": "Œuvre",
+  "selectWork": "Sélectionner une œuvre",
+  "edition": "Édition ou ressource",
+  "selectResource": "Sélectionner une ressource",
+  "selectedResource": "Ressource sélectionnée",
+  "associate": "Associer la ressource au volume",
+  "saving": "Enregistrement de l'association...",
+  "saved": "Association enregistrée avec succès.",
+  "remove": "Dissocier",
+  "removePrompt": "Supprimer cette association ?",
+  "volumePreserved": "Le volume local ne sera pas supprimé.",
+  "removed": "Association supprimée avec succès.",
+  "resourceNotFound": "Ressource sélectionnée introuvable.",
+  "checkingAvailability": "Vérification de la disponibilité locale...",
+  "availabilityError": "Impossible de vérifier la disponibilité locale.",
+  "availableLocally": "Disponible dans votre bibliothèque personnelle",
+  "noLocalVolume": "Aucun volume local associé."
 }
-
-
 
 }
