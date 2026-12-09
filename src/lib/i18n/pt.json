@@ -78,7 +78,32 @@
     "study": "Estudo",
     "bibliography": "Bibliografia"
   }
+},
+
+"localLibrary": {
+  "importVolume": "Importar um volume",
+  "storedVolumes": "Volumes armazenados",
+  "noStoredVolumes": "Nenhum volume armazenado.",
+  "manageVolume": "Gerenciar volume",
+  "rename": "Renomear",
+  "information": "Informações",
+  "delete": "Excluir",
+  "renamePrompt": "Digite um novo título:",
+  "deletePrompt": "Excluir este volume da sua biblioteca local?",
+  "originalFilePreserved": "O arquivo original não será excluído.",
+  "title": "Título",
+  "originalFile": "Arquivo original",
+  "originalFileSize": "Tamanho do arquivo original",
+  "imported": "Importado em",
+  "storage": "Armazenamento",
+  "localStorage": "IndexedDB local",
+  "unknown": "Desconhecido",
+  "saving": "Processando...",
+  "volumeSaved": "Volume salvo localmente.",
+  "volumeLoaded": "Volume carregado da biblioteca local.",
+  "error": "Erro"
 }
+
 
 
 }

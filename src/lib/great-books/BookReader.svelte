@@ -3,12 +3,15 @@
   import DOMPurify from 'isomorphic-dompurify';
   import { translate } from '$lib/i18n';
 
-
 import {
   saveVolume,
   getVolumeMetadata,
-  getVolume
+  getVolume,
+  renameVolume,
+  deleteVolume
 } from './library-storage.js';
+
+
 
 import { onMount } from 'svelte';
 
@@ -22,6 +25,131 @@ let storageMessage = '';
 let saving = false;
 
 let storedVolumes = [];
+
+let managedVolumeId = null;
+
+function toggleVolumeMenu(volumeId) {
+  managedVolumeId =
+    managedVolumeId === volumeId
+      ? null
+      : volumeId;
+}
+
+async function handleDeleteVolume(volume) {
+  if (saving) return;
+
+  
+const confirmed = window.confirm(
+  translate(currentLanguage, 'localLibrary.deletePrompt') +
+  '\n\n' + volume.title + '\n\n' +
+  translate(currentLanguage, 'localLibrary.originalFilePreserved')
+);
+
+
+  if (!confirmed) return;
+
+  saving = true;
+  libraryError = '';
+
+  try {
+    await deleteVolume(volume.id);
+
+    if (currentVolumeId === volume.id) {
+      currentVolumeId = null;
+      fileName = '';
+      bookText = '';
+      storageMessage = '';
+    }
+
+    managedVolumeId = null;
+
+    await refreshLibrary();
+
+  } catch (error) {
+    libraryError = error.message;
+
+  } finally {
+    saving = false;
+  }
+}
+
+
+function showVolumeInformation(volume) {
+  const sizeKB = (volume.size / 1024).toLocaleString(
+    currentLanguage,
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }
+  );
+
+  const importedDate = volume.importedAt
+    ? new Date(volume.importedAt)
+        .toLocaleString(currentLanguage)
+    : translate(currentLanguage, 'localLibrary.unknown');
+
+  window.alert(
+    translate(currentLanguage, 'localLibrary.title') +
+    ': ' + volume.title + '\n\n' +
+
+    translate(currentLanguage, 'localLibrary.originalFile') +
+    ': ' + volume.fileName + '\n\n' +
+
+    translate(currentLanguage, 'localLibrary.originalFileSize') +
+    ': ' + sizeKB + ' KiB\n\n' +
+
+    translate(currentLanguage, 'localLibrary.imported') +
+    ': ' + importedDate + '\n\n' +
+
+    translate(currentLanguage, 'localLibrary.storage') +
+    ': ' +
+    translate(currentLanguage, 'localLibrary.localStorage')
+  );
+}
+
+
+
+async function handleRenameVolume(volume) {
+  if (saving) return;
+
+  
+const newTitle = window.prompt(
+  translate(currentLanguage, 'localLibrary.renamePrompt'),
+  volume.title
+);
+
+
+  if (newTitle === null) return;
+
+  if (
+    !newTitle.trim() ||
+    newTitle.trim() === volume.title
+  ) {
+    return;
+  }
+
+  saving = true;
+  libraryError = '';
+
+  try {
+    await renameVolume(
+      volume.id,
+      newTitle.trim()
+    );
+
+    managedVolumeId = null;
+
+    await refreshLibrary();
+
+  } catch (error) {
+    libraryError = error.message;
+
+  } finally {
+    saving = false;
+  }
+}
+
+
 let libraryError = '';
 
 async function refreshLibrary() {
@@ -41,6 +169,7 @@ async function refreshLibrary() {
     libraryError = error.message;
   }
 }
+
 
 onMount(() => {
   refreshLibrary();
@@ -83,11 +212,19 @@ async function openStoredVolume(volumeId) {
     fileName = volume.fileName;
     bookText = sanitizedText;
 
-    storageMessage =
-      'PASS - Volume loaded from local library';
+    
+storageMessage = translate(
+  currentLanguage,
+  'localLibrary.volumeLoaded'
+);
+
 
   } catch (error) {
-    storageMessage = 'FAIL - ' + error.message;
+    
+storageMessage =
+  translate(currentLanguage, 'localLibrary.error') +
+  ': ' + error.message;
+
 
   } finally {
     saving = false;
@@ -139,13 +276,22 @@ async function openBook(event) {
     await saveVolume(volume);
 
     currentVolumeId = volumeId;
-    storageMessage = 'PASS - Volume saved locally';
+    
+storageMessage = translate(
+  currentLanguage,
+  'localLibrary.volumeSaved'
+);
+
 
     await refreshLibrary();
 
 
   } catch (error) {
-    storageMessage = 'FAIL - ' + error.message;
+    
+storageMessage =
+  translate(currentLanguage, 'localLibrary.error') +
+  ': ' + error.message;
+
 
   } finally {
     saving = false;
@@ -161,7 +307,7 @@ async function openBook(event) {
 
 
 <label class="open-volume-button">
-  📂 {translate(currentLanguage, 'navigation.openLocalVolume')}
+  📂 {translate(currentLanguage, 'localLibrary.importVolume')}
 
   <input
     type="file"
@@ -181,10 +327,12 @@ async function openBook(event) {
     <p class="file-name">{fileName}</p>
   {/if}
 
-
 {#if saving}
-  <p>Saving...</p>
+  <p>
+    {translate(currentLanguage, 'localLibrary.saving')}
+  </p>
 {/if}
+
 
 {#if storageMessage}
   <p
@@ -198,7 +346,11 @@ async function openBook(event) {
 
 <div class="stored-library">
 
-  <h3>Stored volumes ({storedVolumes.length})</h3>
+<h3>
+  {translate(currentLanguage, 'localLibrary.storedVolumes')}
+  ({storedVolumes.length})
+</h3>
+
 
   {#if libraryError}
 
@@ -211,30 +363,93 @@ async function openBook(event) {
   {#each storedVolumes as volume (volume.id)}
 
   
+<div class="volume-container">
+
+  <div class="volume-row">
+
+    <button
+      type="button"
+      class="stored-volume"
+      disabled={saving}
+      on:click={() => openStoredVolume(volume.id)}
+    >
+
+      <strong>📖 {volume.title}</strong>
+
+      <span class="volume-arrow">❯</span>
+
+      {#if volume.importedAt}
+        <span class="volume-information">
+          {new Date(volume.importedAt).toLocaleDateString(currentLanguage)}
+        </span>
+      {/if}
+
+    </button>
+
+    <button
+      type="button"
+      class="volume-menu-button"
+      
+aria-label={translate(currentLanguage, 'localLibrary.manageVolume')}
+
+      aria-expanded={managedVolumeId === volume.id}
+      disabled={saving}
+      on:click={() => toggleVolumeMenu(volume.id)}
+    >
+      ⋮
+    </button>
+
+  </div>
+
+  {#if managedVolumeId === volume.id}
+
+    <div class="volume-menu">
+
 <button
   type="button"
-  class="stored-volume"
   disabled={saving}
-  on:click={() => openStoredVolume(volume.id)}
+  on:click={() => handleRenameVolume(volume)}
 >
-
-  <strong>📖 {volume.title}</strong>
-
-  <span class="volume-arrow">❯</span>
-
-  {#if volume.importedAt}
-    <span class="volume-information">
-      {new Date(volume.importedAt).toLocaleDateString(currentLanguage)}
-    </span>
-  {/if}
+  
+✏️ {translate(currentLanguage, 'localLibrary.rename')}
 
 </button>
+
+<button
+  type="button"
+  disabled={saving}
+  on:click={() => showVolumeInformation(volume)}
+>
+  
+ℹ️ {translate(currentLanguage, 'localLibrary.information')}
+
+</button>
+
+<button
+  type="button"
+  class="delete-option"
+  disabled={saving}
+  on:click={() => handleDeleteVolume(volume)}
+>
+  
+🗑️ {translate(currentLanguage, 'localLibrary.delete')}
+
+</button>
+
+    </div>
+
+  {/if}
+
+</div>
+
 
 
   {:else}
 
     <p class="volume-information">
-      No stored volumes.
+      
+{translate(currentLanguage, 'localLibrary.noStoredVolumes')}
+
     </p>
 
   {/each}
@@ -326,6 +541,66 @@ async function openBook(event) {
 .library-error {
   color: #c62828;
   font-size: 14px;
+}
+
+
+.volume-container {
+  margin-bottom: 12px;
+}
+
+.volume-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.volume-row .stored-volume {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.volume-menu-button {
+  flex-shrink: 0;
+  width: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: #f0f0f0;
+  color: #555;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.volume-menu-button:hover {
+  background: #e8e8e8;
+}
+
+.volume-menu {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  margin-top: 6px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+}
+
+.volume-menu button {
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #f0f0f0;
+  color: #111;
+  font: inherit;
+  text-align: left;
+}
+
+.volume-menu button:disabled {
+  opacity: 0.6;
+}
+
+.volume-menu .delete-option {
+  color: #c62828;
 }
 
 

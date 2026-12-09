@@ -236,3 +236,35 @@ export async function getVolumeMetadata() {
   }
 }
 
+// --------------------------------
+// RENAME A LOCAL VOLUME
+// --------------------------------
+
+export async function renameVolume(
+  volumeId,
+  newTitle
+) {
+  if (
+    typeof newTitle !== 'string' ||
+    !newTitle.trim()
+  ) {
+    throw new Error('Invalid volume title.');
+  }
+
+  const volume = await getVolume(volumeId);
+
+  if (!volume) {
+    throw new Error('Volume not found.');
+  }
+
+  const updatedVolume = {
+    ...volume,
+    title: newTitle.trim(),
+    updatedAt: new Date().toISOString()
+  };
+
+  await saveVolume(updatedVolume);
+
+  return updatedVolume;
+}
+
