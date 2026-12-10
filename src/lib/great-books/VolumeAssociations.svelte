@@ -18,7 +18,7 @@
     resources
   } from './resource-catalog.js';
 
-  import { translate } from '$lib/i18n';
+  import { translate } from '#lib/i18n/index.js';
 
   export let volumeId;
   export let currentLanguage = 'en';

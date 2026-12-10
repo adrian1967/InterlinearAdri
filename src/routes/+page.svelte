@@ -3,11 +3,11 @@
   // ETAT GLOBAL
   // -----------------------------
 
-import vaticanus1353 from '$lib/assets/vaticanus/Vaticanus_1353.jpg';
+import vaticanus1353 from '#lib/assets/vaticanus/Vaticanus_1353.jpg';
 
-import { loadTBESG, getTBESGEntries } from '$lib/lexicon/stepbible/tbesg.js';
+import { loadTBESG, getTBESGEntries } from '#lib/lexicon/stepbible/tbesg.js';
 
-import { formaterDefinitionCompleteTBESG } from '$lib/lexicon/stepbible/format-tbesg.js';
+import { formaterDefinitionCompleteTBESG } from '#lib/lexicon/stepbible/format-tbesg.js';
 
 
   let selectedWord = null;
@@ -452,20 +452,20 @@ function stopManuscriptDrag() {
   let currentChapter = 1;
   let currentVerseNum = 1;
 
-  import { translate } from '$lib/i18n';
-  import BookReader from '$lib/great-books/BookReader.svelte';
-import LibraryStorageTest from '$lib/great-books/LibraryStorageTest.svelte';
-  import AuthorList from '$lib/great-books/AuthorList.svelte';
-  import WorkList from '$lib/great-books/WorkList.svelte';
-import WorkDetails from '$lib/great-books/WorkDetails.svelte';
-import ResourceList from '$lib/great-books/ResourceList.svelte';
+  import { translate } from '#lib/i18n/index.js';
+  import BookReader from '#lib/great-books/BookReader.svelte';
+import LibraryStorageTest from '#lib/great-books/LibraryStorageTest.svelte';
+  import AuthorList from '#lib/great-books/AuthorList.svelte';
+  import WorkList from '#lib/great-books/WorkList.svelte';
+import WorkDetails from '#lib/great-books/WorkDetails.svelte';
+import ResourceList from '#lib/great-books/ResourceList.svelte';
 import {
   historicalPeriods,
   getAuthorById
-} from '$lib/great-books/library-catalog.js';
+} from '#lib/great-books/library-catalog.js';
 
 
-  import { getLexiconEntry } from '$lib/lexicon/index.js';
+  import { getLexiconEntry } from '#lib/lexicon/index.js';
   import { marked } from 'marked';
   import DOMPurify from 'isomorphic-dompurify';
   function renderMarkdown(text) {
@@ -488,12 +488,12 @@ function afficherDefinitionTBESG(texte) {
 
 
   import { onMount } from "svelte";
-  import diplomaticText from "$lib/manuscripts/john-column-001.md?raw";
-  import interlinearText from "$lib/manuscripts/john-column-001-interlinear.md?raw";
-  import conventionsText from "$lib/manuscripts/conventions.md?raw";
-  import diplomaticNotesEn from "$lib/manuscripts/john-column-001-notes-en.md?raw";
-  import diplomaticNotesFr from "$lib/manuscripts/john-column-001-notes-fr.md?raw";
-  import diplomaticNotesPt from "$lib/manuscripts/john-column-001-notes-pt.md?raw";
+  import diplomaticText from "#lib/manuscripts/john-column-001.md?raw";
+  import interlinearText from "#lib/manuscripts/john-column-001-interlinear.md?raw";
+  import conventionsText from "#lib/manuscripts/conventions.md?raw";
+  import diplomaticNotesEn from "#lib/manuscripts/john-column-001-notes-en.md?raw";
+  import diplomaticNotesFr from "#lib/manuscripts/john-column-001-notes-fr.md?raw";
+  import diplomaticNotesPt from "#lib/manuscripts/john-column-001-notes-pt.md?raw";
 
   let currentLanguage = 'fr';
   const languageOptions = [

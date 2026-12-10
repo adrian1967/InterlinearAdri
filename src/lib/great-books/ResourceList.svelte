@@ -6,7 +6,7 @@
     canOpenExternalResource
   } from './resource-catalog.js';
 
-  import { translate } from '$lib/i18n';
+  import { translate } from '#lib/i18n/index.js';
   import { onMount } from 'svelte';
 
   import {

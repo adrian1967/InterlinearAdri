@@ -41,7 +41,7 @@
     }
   ];
 
-  import { translate } from '$lib/i18n';
+  import { translate } from '#lib/i18n/index.js';
 </script>
 
 {#if work}
