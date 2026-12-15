@@ -65,16 +65,20 @@ kit: {
   spa: true
 },
 
+
+
+maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+
 generateSW: {
   globStrict: false,
   globPatterns: [
-    '**/*.{js,css,html,ico,png,svg,webmanifest}'
+    '**/*.{js,css,html,ico,png,svg,webmanifest}',
+    '**/Vaticanus_*.jpg',
+    '**/lexicons/tbesg-complet.json'
   ],
   navigateFallback: `${base}index.html`,
   cleanupOutdatedCaches: true
 }
-
-
 
 
       }
