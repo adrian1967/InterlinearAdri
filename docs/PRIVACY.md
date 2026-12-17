@@ -4,12 +4,15 @@
 
 # Privacy and Local Data Protection
 
-Document version: 1.0  
-Initial audit date: 2026-12-10  
-Development step: 242.4F.1  
-Reference commit: 535bb5d  
-Branch: develop-v0.2  
-Status: Preliminary privacy audit completed
+Document version: 1.1\
+Initial audit date: 2026-12-10\
+Last update: 2026-12-16\
+Initial development step: 242.4F.1\
+Current development step: 242.4F.2A.7F.4E.21.3\
+Initial reference commit: 535bb5d\
+Offline reference commit: 1c67bcc\
+Branch: security/sveltekit3-migration\
+Status: Preliminary privacy audit completed; offline validation completed; further security validation pending
 
 ---
 
@@ -85,8 +88,27 @@ and associated metadata.
 The resource-links store contains associations
 between personal volumes and catalogue resources.
 
-The audited storage module does not contain
-explicit network transmission instructions.
+The audited storage module did not contain
+explicit network transmission instructions
+during the initial privacy audit.
+
+### 3.1 Separation of local storage mechanisms
+
+The application uses two distinct local
+storage mechanisms:
+
+- Cache Storage for application files and
+  selected public knowledge resources.
+- IndexedDB for personal library documents
+  and associated metadata.
+
+Personal library data is distinct from the
+application's service worker precache.
+
+This architectural separation does not
+constitute an independent security boundary
+between scripts operating within the same
+browser origin.
 
 ---
 
@@ -108,6 +130,10 @@ allowlist of elements and disallows attributes.
 The security of HTML parsing and sanitization
 requires further dedicated testing.
 
+Document importation, reading and renaming
+have now also been validated without an
+active Internet connection.
+
 ---
 
 ## 5. Network Privacy
@@ -120,19 +146,41 @@ Public resources may require network access.
 
 Examples include:
 
-- Application files.
-- Public dictionaries.
-- Public manuscript resources.
+- Initial application installation.
+- Application updates.
+- Public resources not included in the cache.
 - External bibliographic links.
+
+Selected public resources are now available
+offline after successful cache installation.
+
+These include:
+
+- Application interface and catalogue.
+- Included interlinear text resources.
+- Included Vaticanus manuscript image.
+- Strong's dictionary resources.
+- Complete STEPBible TBESG dictionary.
 
 External websites may have their own privacy
 policies and data collection practices.
+
+Successful offline operation demonstrates
+that the tested functions do not require
+an active Internet connection.
+
+It does not establish that all application
+operations are free from network transmission
+when Internet access is available.
 
 ---
 
 ## 6. Preliminary Privacy Audit
 
 Audit date: 2026-12-10
+
+The following sections preserve the results
+of the initial privacy audit.
 
 ### 6.1 Source code inspection
 
@@ -169,8 +217,11 @@ Successful operations with Wi-Fi disabled:
 - Reading the document.
 - Renaming the document.
 
-This test does not establish full offline
-application startup capability.
+This initial test did not establish full
+offline application startup capability.
+
+Subsequent offline validation is documented
+in Section 7.
 
 ### 6.3 Browser network inspection
 
@@ -209,6 +260,9 @@ the subsequent reload inspection:
 These results apply only to the observed
 operations and test environment.
 
+They must not be interpreted as a complete
+network privacy audit of subsequent builds.
+
 ### 6.4 Git repository inspection
 
 The working tree was clean.
@@ -225,7 +279,105 @@ an exhaustive audit of the remote repository.
 
 ---
 
-## 7. Current Limitations
+## 7. Additional Offline Validation
+
+Validation date: 2026-12-16
+
+Development step:
+
+242.4F.2A.7F.4E.20
+
+Additional functional validation was performed
+following the dependency migration and
+PWA architecture corrections.
+
+### 7.1 Desktop browser validation
+
+Successful offline operation was confirmed
+in Google Chrome under Windows.
+
+Both standard and private browsing sessions
+were tested.
+
+The private browsing session did not contain
+the personal volumes from the standard
+browsing session.
+
+This observation was consistent with separate
+browser storage environments.
+
+It does not constitute a comprehensive
+storage isolation or security audit.
+
+### 7.2 iPad standalone application
+
+The application was installed on the iPad
+home screen as a standalone PWA.
+
+Successful startup was confirmed in
+airplane mode with Wi-Fi disabled.
+
+Included application and knowledge resources
+remained accessible without Internet access.
+
+### 7.3 Offline personal document operations
+
+The following operations were successfully
+performed in the installed application
+while the iPad remained in airplane mode:
+
+- Importation of a test document.
+- Local storage of the imported volume.
+- Reading the imported document.
+- Renaming the imported volume.
+
+Result:
+
+4/4 passed.
+
+### 7.4 Local data persistence
+
+The standalone application was completely
+closed and subsequently relaunched while
+the iPad remained in airplane mode.
+
+The following results were confirmed:
+
+- The imported volume remained present.
+- The modified volume title was preserved.
+- The stored document content remained readable.
+
+These results demonstrate local persistence
+across application closure and reopening
+in the tested environment.
+
+They do not guarantee permanent storage
+or recovery following application removal,
+storage clearing or device failure.
+
+### 7.5 Privacy implications
+
+The tested personal library operations
+can be performed without an active
+Internet connection.
+
+This supports the Local First architecture
+and the user autonomy objectives of the
+project.
+
+Additional online network inspection
+and dedicated security testing remain
+necessary.
+
+Detailed offline architecture, technical
+corrections and functional validation
+results are documented in:
+
+docs/OFFLINE.md
+
+---
+
+## 8. Current Limitations
 
 Local storage does not automatically guarantee
 complete privacy or security.
@@ -240,18 +392,26 @@ The following limitations remain:
 - Browser extensions may introduce additional risks.
 - External dependencies require security review.
 - Complete HTML security testing remains pending.
-- Full offline application startup is not implemented.
+- Initial online application installation and
+  successful cache preparation are required.
+- Long-term offline availability requires
+  additional testing.
+- Service worker update behaviour requires
+  further dedicated validation.
 - Independent library backup and restoration
   remain to be developed.
 - Network inspection is not an exhaustive
   guarantee against all possible data transmission.
+- The initial network audit must not be
+  assumed to cover all subsequent code
+  and dependency changes.
 
 Real confidential documents should not yet be
 used for development testing.
 
 ---
 
-## 8. Future Privacy Requirements
+## 9. Future Privacy Requirements
 
 Future development should preserve the following
 principles:
@@ -274,9 +434,14 @@ be shared, with whom and for what purpose.
 Personal documents must not be automatically
 transmitted to an AI service.
 
+Offline functionality must remain compatible
+with the Local First philosophy of the project.
+
 ---
 
-## 9. Development Roadmap
+## 10. Development Roadmap
+
+Original development roadmap:
 
 - 242.4F.1: Preliminary privacy audit.
 - 242.4F.2: Imported content security.
@@ -285,9 +450,65 @@ transmitted to an AI service.
 - 242.4F.5: Validation and version control.
 - 242.4G: General library validation.
 
+Progress as of 2026-12-16:
+
+- Preliminary privacy audit completed.
+- Dependency security remediation initiated.
+- Experimental dependency migration performed.
+- Offline application startup validated.
+- Offline personal library operations validated.
+- Local data persistence validated.
+- Offline architecture documentation created.
+
+Remaining work includes:
+
+- Final dependency audit.
+- Dedicated HTML security testing.
+- Additional network privacy validation.
+- Independent library backup and restoration.
+- General functional validation.
+
 ---
 
-## 10. Transparency and Collaboration
+## 11. Related Documentation
+
+- docs/OFFLINE.md
+- docs/SECURITY.md
+
+Privacy, security and offline functionality
+are complementary but distinct aspects of
+the application architecture.
+
+Successful offline operation does not replace
+dedicated privacy and security audits.
+
+---
+
+## 12. Document Revision History
+
+### Version 1.0 - 2026-12-10
+
+- Initial privacy architecture documentation.
+- Preliminary source code inspection.
+- Preliminary offline testing.
+- Browser network inspection.
+- Targeted Git repository inspection.
+- Documentation of known limitations.
+
+### Version 1.1 - 2026-12-16
+
+- Preservation of initial audit results.
+- Documentation of local storage separation.
+- Updated offline functionality description.
+- Standalone iPad offline validation.
+- Offline personal document importation.
+- Local data persistence validation.
+- Updated limitations and development roadmap.
+- Reference to dedicated offline documentation.
+
+---
+
+## 13. Transparency and Collaboration
 
 Great Books & Great Ideas is part of the
 Explore & Understand Series.
