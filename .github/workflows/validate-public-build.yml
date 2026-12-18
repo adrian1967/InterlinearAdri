@@ -5,6 +5,7 @@ on:
     branches:
       - security/sveltekit3-migration
       - develop-v0.2
+      - main
   pull_request:
     branches:
       - develop-v0.2
@@ -18,8 +19,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
+    strategy:
+      matrix:
+        pages: ['0', '1']
+
     env:
       PR2_PRIVATE_BUILD: '0'
+      PR2_GITHUB_PAGES: ${{ matrix.pages }}
 
     steps:
       - name: Checkout
@@ -66,3 +72,10 @@ jobs:
 
       - name: Verify public build
         run: node scripts/verify-public-build.mjs
+
+      - name: Verify GitHub Pages paths
+        if: matrix.pages == '1'
+        run: |
+          node -e "const m = JSON.parse(require('fs').readFileSync('build/manifest.webmanifest')); if (m.start_url !== '/InterlinearAdri/' || m.scope !== '/InterlinearAdri/') process.exit(1)"
+          grep -qF 'href="/InterlinearAdri/manifest.webmanifest"' build/index.html
+          grep -qF '/InterlinearAdri/index.html' build/sw.js
