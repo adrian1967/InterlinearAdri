@@ -176,3 +176,24 @@ Great Books & Great Ideas follows human-led design
 and AI-assisted development with ChatGPT.
 
 End of document.
+
+## Hosting base paths
+
+The hosting path is independent of the resource profile.
+
+- Default: `/` for local and private Codespaces builds.
+- `PR2_GITHUB_PAGES=1`: `/InterlinearAdri/` for GitHub Pages.
+
+Public GitHub Pages build from a clean checkout:
+
+    PR2_PRIVATE_BUILD=0 PR2_GITHUB_PAGES=1 npm run build
+    node scripts/verify-public-build.mjs build
+
+Private build at the root:
+
+    PR2_PRIVATE_BUILD=1 PR2_GITHUB_PAGES=0 npm run build
+
+Both hosting configurations were built and tested
+successfully on December 18, 2026.
+
+Private build artifacts must never be published.

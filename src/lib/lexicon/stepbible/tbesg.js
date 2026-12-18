@@ -1,3 +1,5 @@
+import { asset } from '$app/paths';
+
 
 /**
  * Great Books — STEPBible TBESG
@@ -22,7 +24,7 @@ export async function loadTBESG() {
     );
   }
 
-  const response = await fetch('/lexicons/tbesg-complet.json');
+  const response = await fetch(asset('lexicons/tbesg-complet.json'));
 
   if (!response.ok) {
     throw new Error(`Chargement TBESG impossible : ${response.status}`);

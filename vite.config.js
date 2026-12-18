@@ -5,7 +5,12 @@ import adapter from '@sveltejs/adapter-static';
 import { defineConfig } from 'vite';
 import { withPwa } from '@vite-pwa/sveltekit';
 
-const base = '/';
+const kitBase =
+  process.env.PR2_GITHUB_PAGES === '1'
+    ? '/InterlinearAdri'
+    : '';
+
+const base = `${kitBase}/`;
 
 export default defineConfig(({ command }) => {
   const privateBuild = process.env.PR2_PRIVATE_BUILD === '1';
@@ -44,7 +49,7 @@ export default defineConfig(({ command }) => {
           fallback: 'index.html'
         }),
         paths: {
-          base: ''
+          base: kitBase
         }
       },
       {
