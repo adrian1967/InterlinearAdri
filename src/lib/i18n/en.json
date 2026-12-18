@@ -1,0 +1,138 @@
+{
+  "language": "English",
+  "navigation": {
+    "home": "Home",
+    "back": "Back",
+    "continueReading": "Continue Reading",
+    "newTestament": "The New Testament",
+    "newTestamentDescription": "A central work in our exploration",
+    "antiquity": "Antiquity",
+"antiquityDescription": "Homer, Plato, Aristotle",
+"lateAntiquity": "Late Antiquity & Middle Ages",
+"lateAntiquityDescription": "Augustine, Aquinas and other authors",
+"renaissance": "Renaissance & Early Modern",
+"renaissanceDescription": "Humanism, philosophy and science",
+"modern": "Modern & Contemporary",
+"modernDescription": "18th–20th centuries and beyond",
+"subtitle": "Through the Original Texts",
+"motto": "Discover the Sources. Explore the Ideas.",
+"newTestamentTitle": "The New Testament",
+"fourGospels": "The Four Gospels",
+"chapters": "Chapters",
+"john": "John",
+"chapter": "CHAPTER",
+"chapter1Title": "The Logos, Life and Light",
+"chapter2Title": "The Witness",
+
+"additionalReference": "Additional reference",
+"comingSoon": "Coming soon",
+"project": "PROJECT",
+"greatBooks": "Great Books",
+"greatIdeas": "Great Ideas",
+"westernWorld": "of the Western World",
+"studyOfCults": "Study of Cults",
+"addOwnProject": "Add your own project",
+"newTab": "Opens in a new tab",
+"nuclearDescription": "A website dedicated to nuclear reactors",
+"library": "Great Books Library",
+"completeVolumes": "Complete volumes",
+"openLocalVolume": "Open a local volume",
+"noVolumeSelected": "No volume selected"
+
+
+  },
+  "manuscript": {
+    "title": "Original Manuscript",
+    "transcription": "Diplomatic Transcription",
+    "notes": "Manuscript Notes"
+  },
+
+"workDetails": {
+  "read": "Read the work",
+  "readDescription": "Editions, translations and collections",
+  "original": "Explore the original text",
+  "originalDescription": "Original versions and interlinear reading",
+  "sources": "Explore historical sources",
+  "sourcesDescription": "Manuscripts, facsimiles and transcriptions",
+  "study": "Study the work",
+  "studyDescription": "Commentaries, studies and great ideas"
+},
+
+"resources": {
+  "noResources": "No resources listed yet.",
+"openResource": "Open resource",
+  "publicDomain": "Public domain",
+  "openLicense": "Open license",
+  "restricted": "Rights reserved",
+  "unverified": "Rights to be verified",
+  "types": {
+    "manuscript": "Manuscript or historical witness",
+    "facsimile": "Facsimile",
+    "diplomatic-transcription": "Diplomatic transcription",
+    "original-text": "Original-language text",
+    "critical-edition": "Critical edition",
+    "critical-apparatus": "Critical apparatus",
+    "interlinear": "Interlinear reading",
+    "translation": "Translation",
+    "commentary": "Commentary",
+    "lexicon": "Dictionary or lexicon",
+    "study": "Study",
+    "bibliography": "Bibliography"
+  }
+},
+
+"localLibrary": {
+  "importVolume": "Import a volume",
+  "storedVolumes": "Stored volumes",
+  "noStoredVolumes": "No stored volumes.",
+  "manageVolume": "Manage volume",
+  "rename": "Rename",
+  "information": "Information",
+  "delete": "Delete",
+  "renamePrompt": "Enter a new title:",
+  "deletePrompt": "Delete this volume from your local library?",
+  "originalFilePreserved": "The original file will not be deleted.",
+  "title": "Title",
+  "originalFile": "Original file",
+  "originalFileSize": "Original file size",
+  "imported": "Imported",
+  "storage": "Storage",
+  "localStorage": "Local IndexedDB",
+  "unknown": "Unknown",
+  "saving": "Processing...",
+  "volumeSaved": "Volume saved locally.",
+  "volumeLoaded": "Volume loaded from local library.",
+  "error": "Error"
+},
+
+"resourceAssociations": {
+  "title": "Resource associations",
+  "count": "Associations",
+  "loading": "Loading...",
+  "empty": "No resource associations yet.",
+  "addAssociation": "Add a resource association",
+  "historicalPeriod": "Historical period",
+  "selectPeriod": "Select a historical period",
+  "author": "Author",
+  "selectAuthor": "Select an author",
+  "work": "Work",
+  "selectWork": "Select a work",
+  "edition": "Edition or resource",
+  "selectResource": "Select a resource",
+  "selectedResource": "Selected resource",
+  "associate": "Associate resource with volume",
+  "saving": "Saving association...",
+  "saved": "Resource association saved successfully.",
+  "remove": "Remove association",
+  "removePrompt": "Remove this resource association?",
+  "volumePreserved": "The local volume will not be deleted.",
+  "removed": "Resource association removed successfully.",
+  "resourceNotFound": "Selected resource not found.",
+  "checkingAvailability": "Checking local availability...",
+  "availabilityError": "Unable to check local availability.",
+  "availableLocally": "Available in your personal library",
+  "noLocalVolume": "No associated local volume."
+}
+
+
+}

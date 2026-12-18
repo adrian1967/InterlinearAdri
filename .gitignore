@@ -21,3 +21,11 @@ Thumbs.db
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Vaticanus photographs — private development only
+/src/lib/assets/vaticanus/
+/data-local/
+/static/lexicons/
+# Private book collections - never commit
+/private-library/
+/static/private-library/

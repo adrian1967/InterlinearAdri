@@ -1,5 +1,6 @@
 
 <script>
+  import { asset as staticAsset } from '$app/paths';
   import { onMount } from 'svelte';
 
   onMount(async () => {
@@ -11,7 +12,7 @@
 </script>
 
 <svelte:head>
-  <link rel="icon" href="/favicon.ico" />
+  <link rel="icon" href={staticAsset('favicon.ico')} />
 </svelte:head>
 
 <slot />
