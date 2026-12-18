@@ -15,6 +15,13 @@ export function getTBESGEntries(entries, strongNumber) {
 
 
 export async function loadTBESG() {
+  if (typeof __PR2_HAS_TBESG__ === 'undefined' || !__PR2_HAS_TBESG__) {
+    throw Object.assign(
+      new Error('The TBESG lexicon is not included in this version.'),
+      { code: 'TBESG_NOT_INCLUDED' }
+    );
+  }
+
   const response = await fetch('/lexicons/tbesg-complet.json');
 
   if (!response.ok) {

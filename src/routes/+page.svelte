@@ -3,7 +3,17 @@
   // ETAT GLOBAL
   // -----------------------------
 
-import vaticanus1353 from '#lib/assets/vaticanus/Vaticanus_1353.jpg';
+const vaticanusImages = import.meta.glob(
+  '../lib/assets/vaticanus/Vaticanus_1353.jpg',
+  {
+    eager: true,
+    query: '?url',
+    import: 'default'
+  }
+);
+
+const vaticanus1353 =
+  vaticanusImages['../lib/assets/vaticanus/Vaticanus_1353.jpg'] ?? null;
 
 import { loadTBESG, getTBESGEntries } from '#lib/lexicon/stepbible/tbesg.js';
 
@@ -41,7 +51,9 @@ async function chargerDictionnaireTBESG() {
   try {
     tbesgEntrees = await loadTBESG();
   } catch (erreur) {
-    tbesgErreur = erreur.message;
+    tbesgErreur = erreur.code === 'TBESG_NOT_INCLUDED'
+      ? 'TBESG_NOT_INCLUDED'
+      : erreur.message;
   } finally {
     tbesgChargement = false;
   }
@@ -1765,7 +1777,13 @@ on:click={() => {
   {#if tbesgChargement}
     <p>Loading dictionary...</p>
   {:else if tbesgErreur}
-    <p>{tbesgErreur}</p>
+    <p>{tbesgErreur === 'TBESG_NOT_INCLUDED'
+    ? (currentLanguage === 'fr'
+        ? 'Le lexique TBESG n’est pas inclus dans cette version.'
+        : currentLanguage === 'pt'
+          ? 'O léxico TBESG não está incluído nesta versão.'
+          : 'The TBESG lexicon is not included in this version.')
+    : tbesgErreur}</p>
   {:else if tbesgResultats.length === 0}
     <p>No entry found.</p>
   {:else}
@@ -1833,6 +1851,7 @@ on:click={() => {
   style:z-index={comparisonMode ? 10 : 'auto'}
 >
 
+{#if vaticanus1353}
       {#if comparisonMode}
   <div
     class="panel-handle"
@@ -1893,6 +1912,15 @@ style:transform={comparisonMode
 style:transform-origin="top left"
     />
 </div>
+{:else}
+  <p style:padding="1rem">
+    {currentLanguage === 'fr'
+      ? 'La photographie du manuscrit n’est pas incluse dans cette version.'
+      : currentLanguage === 'pt'
+        ? 'A fotografia do manuscrito não está incluída nesta versão.'
+        : 'The manuscript photograph is not included in this version.'}
+  </p>
+{/if}
 </div>
 
 
