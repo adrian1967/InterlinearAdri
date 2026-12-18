@@ -4,6 +4,178 @@
 
 # Security and Dependency Management
 
+Document version: 1.1
+Last update: 2026-12-17
+Development step: 242.4F.2A.7F.4E.22.7
+Branch: security/sveltekit3-migration
+Reference checkpoint: 96f324f
+Status: Dependency remediation and functional validation completed
+
+---
+
+## Current Security Review - 2026-12-17
+
+### 1. Dependency Audit Progress
+
+| Severity | Initial | First correction | Migration | Without Capacitor |
+|----------|---------|------------------|-----------|-------------------|
+| Critical | 3       | 0                | 0         | 0                 |
+| High     | 17      | 2                | 1         | 0                 |
+| Moderate | 8       | 4                | 3         | 0                 |
+| Low      | 2       | 3                | 0         | 0                 |
+| Total    | 30      | 9                | 4         | 0                 |
+
+Final npm audit result:
+
+found 0 vulnerabilities
+
+This result does not constitute a guarantee
+of complete application security.
+
+### 2. Dependency Migration
+
+The experimental migration introduced:
+
+- SvelteKit 3.
+- Vite 8.
+- Updated static adapter.
+- Updated PWA tooling.
+- Revised application import structure.
+- Improved offline resource precaching.
+- Restored web application manifest reference.
+
+The migration was performed on an independent
+Git branch to preserve the stable development
+environment.
+
+### 3. PWA-First Architecture
+
+The remaining four npm audit findings were
+associated with the Capacitor CLI dependency
+tree.
+
+The following dependencies were removed:
+
+- @capacitor/android
+- @capacitor/core
+- @capacitor/cli
+
+Command:
+
+npm uninstall --ignore-scripts @capacitor/android @capacitor/core @capacitor/cli
+
+Observed result:
+
+- 94 packages removed.
+- 102 packages audited.
+- Zero vulnerabilities reported.
+
+Only package.json and package-lock.json
+were modified during dependency removal.
+
+The android directory and capacitor.config.json
+were preserved.
+
+Native Android compilation is temporarily
+suspended until compatible native dependencies
+are restored.
+
+The native dependency vulnerabilities have
+not been independently remediated.
+
+The current development priority is the
+standalone Progressive Web Application.
+
+### 4. Production Build Validation
+
+Command:
+
+npm run build
+
+Result:
+
+Build exit code: 0
+
+Static production build successfully generated.
+
+Confirmed generated resources:
+
+- Service worker.
+- Web application manifest.
+- Manifest reference in application HTML.
+- Vaticanus manuscript image precache entry.
+- STEPBible TBESG dictionary precache entry.
+
+### 5. Functional Regression Validation
+
+Seven functional checks were performed in
+a new Safari private browsing session on iPad.
+
+All seven checks passed, including offline
+navigation and included knowledge resources.
+
+Additional validation of the installed
+standalone PWA confirmed:
+
+- Startup in airplane mode.
+- Access to the personal library.
+- Persistence of a previously imported volume.
+- Preservation of the volume title.
+- Preservation of the document content.
+
+No functional regression was observed in
+the tested operations.
+
+Service worker update behaviour and long-term
+storage retention require additional testing.
+
+### 6. Confidentiality and Resource Distribution
+
+Personal library documents remain distinct
+from application precached resources.
+
+Private development resources must not be
+included in publicly distributed builds
+without appropriate authorization.
+
+Git ignore rules alone do not prevent
+local assets from entering production builds.
+
+Development ports containing restricted
+resources must remain private.
+
+A distribution review is required before
+public deployment.
+
+### 7. Remaining Security and Development Work
+
+- Dedicated HTML sanitization security tests.
+- Additional network privacy inspection.
+- Independent library backup and restoration.
+- Service worker update validation.
+- Long-term offline availability testing.
+- Accessibility improvements.
+- Application-level encryption assessment.
+- Future native Android dependency review.
+- Regular dependency audits.
+- Public distribution and resource rights review.
+
+### 8. Related Documentation
+
+- docs/PRIVACY.md
+- docs/OFFLINE.md
+
+---
+
+# Historical Security Audit - 2026-12-10
+
+The original audit is preserved below for
+historical reference and traceability.
+
+Version numbers, pending actions and audit
+results in this historical section describe
+the state of the project on 2026-12-10.
+
 Document version: 1.0
 Audit date: 2026-12-10
 Development step: 242.4F.2A

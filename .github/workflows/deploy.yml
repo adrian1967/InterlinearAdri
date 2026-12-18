@@ -1,51 +1,84 @@
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches: [ main ]
+  workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+
+    env:
+      PR2_PRIVATE_BUILD: '0'
+      PR2_GITHUB_PAGES: '1'
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Verify clean public source
+        run: |
+          for directory in src/lib/assets/vaticanus static/lexicons data-local
+          do
+            if [ -e "$directory" ] || [ -L "$directory" ]; then
+              echo "FAIL: Protected resource directory detected."
+              exit 1
+            fi
+          done
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: 20
+          node-version: '24.21.0'
+          package-manager-cache: false
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Build project
+      - name: Build public application
         run: npm run build
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Verify public build
+        run: node scripts/verify-public-build.mjs
+
+      - name: Verify GitHub Pages paths
+        run: |
+          node -e "const m = JSON.parse(require('fs').readFileSync('build/manifest.webmanifest')); if (m.start_url !== '/InterlinearAdri/' || m.scope !== '/InterlinearAdri/') process.exit(1)"
+          grep -qF 'href="/InterlinearAdri/manifest.webmanifest"' build/index.html
+          grep -qF '/InterlinearAdri/index.html' build/sw.js
+
+      - name: Upload verified public artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
           path: ./build
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 15
 
     permissions:
       pages: write
       id-token: write
 
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

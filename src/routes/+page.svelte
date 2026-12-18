@@ -3,11 +3,21 @@
   // ETAT GLOBAL
   // -----------------------------
 
-import vaticanus1353 from '$lib/assets/vaticanus/Vaticanus_1353.jpg';
+const vaticanusImages = import.meta.glob(
+  '../lib/assets/vaticanus/Vaticanus_1353.jpg',
+  {
+    eager: true,
+    query: '?url',
+    import: 'default'
+  }
+);
 
-import { loadTBESG, getTBESGEntries } from '$lib/lexicon/stepbible/tbesg.js';
+const vaticanus1353 =
+  vaticanusImages['../lib/assets/vaticanus/Vaticanus_1353.jpg'] ?? null;
 
-import { formaterDefinitionCompleteTBESG } from '$lib/lexicon/stepbible/format-tbesg.js';
+import { loadTBESG, getTBESGEntries } from '#lib/lexicon/stepbible/tbesg.js';
+
+import { formaterDefinitionCompleteTBESG } from '#lib/lexicon/stepbible/format-tbesg.js';
 
 
   let selectedWord = null;
@@ -41,7 +51,9 @@ async function chargerDictionnaireTBESG() {
   try {
     tbesgEntrees = await loadTBESG();
   } catch (erreur) {
-    tbesgErreur = erreur.message;
+    tbesgErreur = erreur.code === 'TBESG_NOT_INCLUDED'
+      ? 'TBESG_NOT_INCLUDED'
+      : erreur.message;
   } finally {
     tbesgChargement = false;
   }
@@ -452,20 +464,20 @@ function stopManuscriptDrag() {
   let currentChapter = 1;
   let currentVerseNum = 1;
 
-  import { translate } from '$lib/i18n';
-  import BookReader from '$lib/great-books/BookReader.svelte';
-import LibraryStorageTest from '$lib/great-books/LibraryStorageTest.svelte';
-  import AuthorList from '$lib/great-books/AuthorList.svelte';
-  import WorkList from '$lib/great-books/WorkList.svelte';
-import WorkDetails from '$lib/great-books/WorkDetails.svelte';
-import ResourceList from '$lib/great-books/ResourceList.svelte';
+  import { translate } from '#lib/i18n/index.js';
+  import BookReader from '#lib/great-books/BookReader.svelte';
+import LibraryStorageTest from '#lib/great-books/LibraryStorageTest.svelte';
+  import AuthorList from '#lib/great-books/AuthorList.svelte';
+  import WorkList from '#lib/great-books/WorkList.svelte';
+import WorkDetails from '#lib/great-books/WorkDetails.svelte';
+import ResourceList from '#lib/great-books/ResourceList.svelte';
 import {
   historicalPeriods,
   getAuthorById
-} from '$lib/great-books/library-catalog.js';
+} from '#lib/great-books/library-catalog.js';
 
 
-  import { getLexiconEntry } from '$lib/lexicon/index.js';
+  import { getLexiconEntry } from '#lib/lexicon/index.js';
   import { marked } from 'marked';
   import DOMPurify from 'isomorphic-dompurify';
   function renderMarkdown(text) {
@@ -488,12 +500,12 @@ function afficherDefinitionTBESG(texte) {
 
 
   import { onMount } from "svelte";
-  import diplomaticText from "$lib/manuscripts/john-column-001.md?raw";
-  import interlinearText from "$lib/manuscripts/john-column-001-interlinear.md?raw";
-  import conventionsText from "$lib/manuscripts/conventions.md?raw";
-  import diplomaticNotesEn from "$lib/manuscripts/john-column-001-notes-en.md?raw";
-  import diplomaticNotesFr from "$lib/manuscripts/john-column-001-notes-fr.md?raw";
-  import diplomaticNotesPt from "$lib/manuscripts/john-column-001-notes-pt.md?raw";
+  import diplomaticText from "#lib/manuscripts/john-column-001.md?raw";
+  import interlinearText from "#lib/manuscripts/john-column-001-interlinear.md?raw";
+  import conventionsText from "#lib/manuscripts/conventions.md?raw";
+  import diplomaticNotesEn from "#lib/manuscripts/john-column-001-notes-en.md?raw";
+  import diplomaticNotesFr from "#lib/manuscripts/john-column-001-notes-fr.md?raw";
+  import diplomaticNotesPt from "#lib/manuscripts/john-column-001-notes-pt.md?raw";
 
   let currentLanguage = 'fr';
   const languageOptions = [
@@ -1765,7 +1777,13 @@ on:click={() => {
   {#if tbesgChargement}
     <p>Loading dictionary...</p>
   {:else if tbesgErreur}
-    <p>{tbesgErreur}</p>
+    <p>{tbesgErreur === 'TBESG_NOT_INCLUDED'
+    ? (currentLanguage === 'fr'
+        ? 'Le lexique TBESG n’est pas inclus dans cette version.'
+        : currentLanguage === 'pt'
+          ? 'O léxico TBESG não está incluído nesta versão.'
+          : 'The TBESG lexicon is not included in this version.')
+    : tbesgErreur}</p>
   {:else if tbesgResultats.length === 0}
     <p>No entry found.</p>
   {:else}
@@ -1833,6 +1851,7 @@ on:click={() => {
   style:z-index={comparisonMode ? 10 : 'auto'}
 >
 
+{#if vaticanus1353}
       {#if comparisonMode}
   <div
     class="panel-handle"
@@ -1893,6 +1912,15 @@ style:transform={comparisonMode
 style:transform-origin="top left"
     />
 </div>
+{:else}
+  <p style:padding="1rem">
+    {currentLanguage === 'fr'
+      ? 'La photographie du manuscrit n’est pas incluse dans cette version.'
+      : currentLanguage === 'pt'
+        ? 'A fotografia do manuscrito não está incluída nesta versão.'
+        : 'The manuscript photograph is not included in this version.'}
+  </p>
+{/if}
 </div>
 
 

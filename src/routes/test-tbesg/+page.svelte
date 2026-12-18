@@ -1,12 +1,12 @@
 
 <script>
   import { onMount } from 'svelte';
-  import { loadTBESG, getTBESGEntries } from '$lib/lexicon/stepbible/tbesg.js';
+  import { loadTBESG, getTBESGEntries } from '#lib/lexicon/stepbible/tbesg.js';
 
   import {
     formaterDefinitionCompleteTBESG,
     preparerReferencesTBESG
-  } from '$lib/lexicon/stepbible/format-tbesg.js';
+  } from '#lib/lexicon/stepbible/format-tbesg.js';
   import DOMPurify from 'isomorphic-dompurify';
 
 

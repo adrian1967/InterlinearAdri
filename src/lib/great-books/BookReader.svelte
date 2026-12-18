@@ -1,7 +1,7 @@
 
 <script>
   import DOMPurify from 'isomorphic-dompurify';
-  import { translate } from '$lib/i18n';
+  import { translate } from '#lib/i18n/index.js';
 import {
   saveVolume,
   getVolumeMetadata,
