@@ -471,6 +471,7 @@ import LibraryStorageTest from '#lib/great-books/LibraryStorageTest.svelte';
   import WorkList from '#lib/great-books/WorkList.svelte';
 import WorkDetails from '#lib/great-books/WorkDetails.svelte';
 import ResourceList from '#lib/great-books/ResourceList.svelte';
+import StudyLibrary from '#lib/great-books/StudyLibrary.svelte';
 import {
   historicalPeriods,
   getAuthorById
@@ -1237,7 +1238,7 @@ function changeVerse(direction) {
 {:else if screen === "ideas"}
 
 
-  <main style="max-width: 500px; margin: 40px auto; padding: 24px; text-align: center;">
+  <main style="max-width: 800px; margin: 40px auto; padding: 24px; text-align: center;">
 
     <button
       type="button"
@@ -1249,15 +1250,13 @@ function changeVerse(direction) {
 
     <h1 style="margin-top: 40px;">GREAT IDEAS</h1>
 
-    <p style="color: #777; font-style: italic;">
-      Coming soon...
-    </p>
+    <StudyLibrary {currentLanguage} mode="ideas" />
 
   </main>
 
 {:else if screen === "resources"}
 
-  <main style="max-width: 400px; margin: 40px auto; padding: 24px; text-align: center;">
+  <main style="max-width: {selectedSectionId === 'study' ? 800 : 400}px; margin: 40px auto; padding: 24px; text-align: center;">
 
     <button
       type="button"
@@ -1273,6 +1272,10 @@ function changeVerse(direction) {
         resourceSectionTitleKeys[selectedSectionId]
       )}
     </h1>
+
+{#if selectedSectionId === 'study'}
+  <StudyLibrary {currentLanguage} workId={selectedWorkId} />
+{/if}
 
 <ResourceList
   {currentLanguage}
