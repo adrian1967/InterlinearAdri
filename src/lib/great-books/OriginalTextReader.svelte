@@ -6,6 +6,11 @@
     readingSections, adjacentReadingTarget, referencePage
   } from './original-text-data.js';
   import { addOriginalText, listOriginalTexts } from './original-text-storage.js';
+  import { addTranslation, listTranslations } from './translation-storage.js';
+  import {
+    TRANSLATION_LANGUAGES, validateTranslation, assertTranslationAlignment,
+    collectTranslationEditions, translationEditionKey, translatedSections, translationNotes
+  } from './translation-data.js';
 
   export let currentLanguage = 'en';
   export let workId = 'plato.republic';
@@ -27,7 +32,15 @@
     attribution: 'Attribution et conditions de réutilisation',
     readingNote: 'Texte de lecture : espaces normalisés ; références bibliographiques et suppressions éditoriales masquées. Les lacunes sont indiquées par […].',
     annotations: 'Annotations éditoriales', deleted: 'Suppression', added: 'Ajout', bibliography: 'Référence bibliographique', gap: 'Lacune ou ellipse',
-    digitalRelease: 'Édition numérique', checksum: 'Empreinte SHA-256 du XML'
+    digitalRelease: 'Édition numérique', checksum: 'Empreinte SHA-256 du XML',
+    importTranslation: 'Importer une traduction (JSON)', translation: 'Traduction',
+    translationSaved: 'Traduction importée.', display: 'Affichage',
+    greekOnly: 'Grec seul', parallel: 'Grec + traduction', translationOnly: 'Traduction seule',
+    noTranslation: 'Aucune traduction compatible avec cette édition grecque.',
+    alignment: 'La traduction ne correspond pas exactement aux livres de cette édition grecque. Importe d’abord les livres grecs correspondants.',
+    missingTranslation: 'Traduction non disponible pour cette section.',
+    translationNotes: 'Notes du traducteur', translatedSource: 'Source de la traduction',
+    translationReadingNote: 'Alignement par référence Stephanus, non mot à mot. Notes et références conservées séparément ; typographie de dialogue non reconstruite.'
   };
   const en = {
     title: 'Complete Greek text', import: 'Import Greek text (JSON)', importing: 'Importing…',
@@ -46,7 +59,15 @@
     attribution: 'Attribution and reuse conditions',
     readingNote: 'Reading text: normalized spaces; bibliographic references and editorial deletions hidden. Gaps are marked […].',
     annotations: 'Editorial annotations', deleted: 'Deletion', added: 'Addition', bibliography: 'Bibliographic reference', gap: 'Gap or ellipsis',
-    digitalRelease: 'Digital edition', checksum: 'XML SHA-256 fingerprint'
+    digitalRelease: 'Digital edition', checksum: 'XML SHA-256 fingerprint',
+    importTranslation: 'Import a translation (JSON)', translation: 'Translation',
+    translationSaved: 'Translation imported.', display: 'Display',
+    greekOnly: 'Greek only', parallel: 'Greek + translation', translationOnly: 'Translation only',
+    noTranslation: 'No translation compatible with this Greek edition.',
+    alignment: 'The translation does not exactly match the books of this Greek edition. Import the corresponding Greek books first.',
+    missingTranslation: 'Translation unavailable for this section.',
+    translationNotes: 'Translator’s notes', translatedSource: 'Translation source',
+    translationReadingNote: 'Aligned by Stephanus reference, not word by word. Notes and references are preserved separately; dialogue typography is not reconstructed.'
   };
   const pt = {
     title: 'Texto grego integral', import: 'Importar o texto grego (JSON)', importing: 'A importar…',
@@ -65,7 +86,15 @@
     attribution: 'Atribuição e condições de reutilização',
     readingNote: 'Texto de leitura: espaços normalizados; referências bibliográficas e supressões editoriais ocultadas. As lacunas são indicadas por […].',
     annotations: 'Anotações editoriais', deleted: 'Supressão', added: 'Adição', bibliography: 'Referência bibliográfica', gap: 'Lacuna ou elipse',
-    digitalRelease: 'Edição digital', checksum: 'Impressão SHA-256 do XML'
+    digitalRelease: 'Edição digital', checksum: 'Impressão SHA-256 do XML',
+    importTranslation: 'Importar uma tradução (JSON)', translation: 'Tradução',
+    translationSaved: 'Tradução importada.', display: 'Apresentação',
+    greekOnly: 'Só grego', parallel: 'Grego + tradução', translationOnly: 'Só tradução',
+    noTranslation: 'Nenhuma tradução compatível com esta edição grega.',
+    alignment: 'A tradução não corresponde exatamente aos livros desta edição grega. Importe primeiro os livros gregos correspondentes.',
+    missingTranslation: 'Tradução indisponível para esta secção.',
+    translationNotes: 'Notas do tradutor', translatedSource: 'Fonte da tradução',
+    translationReadingNote: 'Alinhamento por referência Stephanus, não palavra por palavra. Notas e referências conservadas separadamente; tipografia do diálogo não reconstruída.'
   };
 
   let packages = [];
@@ -78,6 +107,12 @@
   let selectedBook = null;
   let selectedReference = '';
   let mode = 'page';
+  let translationPackages = [];
+  let translationLoading = true;
+  let translationError = '';
+  let translationMessages = [];
+  let selectedTranslation = '';
+  let displayMode = 'parallel';
 
   $: ui = ({ fr, en, pt })[currentLanguage] ?? en;
   $: work = getWorkById(workId);
@@ -89,6 +124,10 @@
   $: visibleSections = readingSections(book, reference, mode);
   $: previous = adjacentReadingTarget(edition, book?.number, reference, mode, -1);
   $: next = adjacentReadingTarget(edition, book?.number, reference, mode, 1);
+  $: translationEditions = collectTranslationEditions(translationPackages, edition, workId);
+  $: translationEdition = translationEditions.find(item => item.key === selectedTranslation) ?? translationEditions[0] ?? null;
+  $: translationsById = translatedSections(translationEdition, book?.number);
+  $: effectiveDisplay = translationEdition ? displayMode : 'greek';
 
   async function refresh() {
     loading = true;
@@ -102,9 +141,21 @@
     } finally { if (mounted) loading = false; }
   }
 
+  async function refreshTranslations() {
+    translationLoading = true;
+    try {
+      const loaded = await listTranslations(workId);
+      if (!mounted) return;
+      translationPackages = loaded;
+      translationError = '';
+    } catch { if (mounted) translationError = 'storage'; }
+    finally { if (mounted) translationLoading = false; }
+  }
+
   onMount(() => {
     mounted = true;
     refresh();
+    refreshTranslations();
     return () => { mounted = false; };
   });
 
@@ -137,6 +188,41 @@
       if (!selectedEdition && newEdition) selectedEdition = newEdition;
       busy = false;
     }
+  }
+
+  async function importTranslationFiles(event) {
+    const input = event.currentTarget;
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    if (!files.length || busy || !edition) return;
+    const targetEdition = edition;
+    busy = true;
+    translationMessages = [];
+    let newEdition = '';
+    try {
+      for (const file of files) {
+        let code = 'translationSaved';
+        try {
+          if (file.size > MAX_ORIGINAL_TEXT_BYTES) throw new Error('size');
+          let data;
+          try { data = JSON.parse(await file.text()); } catch { throw new Error('parse'); }
+          validateTranslation(data, workId);
+          assertTranslationAlignment(data, targetEdition);
+          await addTranslation(data, workId, targetEdition);
+          newEdition = translationEditionKey(data);
+        } catch (e) {
+          code = ['size','parse','schema','invalid','work','license','storage','duplicate','overlap','alignment'].includes(e?.message)
+            ? e.message : 'storage';
+        }
+        if (!mounted) return;
+        translationMessages = [...translationMessages, {name: file.name, code}];
+      }
+      await refreshTranslations();
+      if (mounted && newEdition) {
+        selectedTranslation = newEdition;
+        displayMode = 'parallel';
+      }
+    } finally { if (mounted) busy = false; }
   }
 
   function changeEdition(key) {
@@ -206,6 +292,25 @@
   {:else if !edition || !book}
     <p>{ui.empty}</p>
   {:else}
+    <div class="translation-import">
+      <label class="file-label">
+        {ui.importTranslation}
+        <input type="file" accept=".json,application/json" multiple disabled={busy || translationLoading || !!translationError} on:change={importTranslationFiles} />
+      </label>
+      <div aria-live="polite">
+        {#each translationMessages as message}
+          <p class:success={message.code === 'translationSaved'} class:warning={message.code !== 'translationSaved'}>{message.name}: {ui[message.code]}</p>
+        {/each}
+      </div>
+      {#if translationError}
+        <p role="alert" class="warning">{ui[translationError]}</p>
+        <button type="button" on:click={refreshTranslations}>{ui.retry}</button>
+      {:else if translationLoading}
+        <p class="note">{ui.loading}</p>
+      {:else if !translationEdition}
+        <p class="note">{ui.noTranslation}</p>
+      {/if}
+    </div>
     <div class="controls" id="original-controls">
       {#if editions.length > 1}
         <label class="edition-select">{ui.edition}
@@ -241,6 +346,27 @@
           </select>
         </label>
       </div>
+      {#if translationEdition}
+        <div class="selectors translation-controls">
+          <label>{ui.translation}
+            <select value={translationEdition.key} on:change={event => selectedTranslation = event.currentTarget.value}>
+              {#each translationEditions as item (item.key)}
+                <option value={item.key}>{TRANSLATION_LANGUAGES[item.language]} — {item.source.translator} ({item.source.sha256.slice(0,8)})</option>
+              {/each}
+            </select>
+          </label>
+          <label>{ui.display}
+            <select bind:value={displayMode}>
+              <option value="greek">{ui.greekOnly}</option>
+              <option value="parallel">{ui.parallel}</option>
+              <option value="translation">{ui.translationOnly}</option>
+            </select>
+          </label>
+        </div>
+        {#if effectiveDisplay !== 'greek'}
+          <p class="note">{ui.translationReadingNote}</p>
+        {/if}
+      {/if}
       <div class="navigation">
         <button type="button" disabled={!previous} on:click={() => navigate(previous)}>‹ {ui.previous}</button>
         <span aria-live="polite">{ui.book} {book.number} · {mode === 'page' ? referencePage(reference) : mode === 'section' ? reference : book.referenceStart + '–' + book.referenceEnd}</span>
@@ -252,10 +378,14 @@
     <div class="reading">
       {#each visibleSections as section (section.id)}
         {@const notes = annotations(section)}
+        {@const translated = translationsById.get(section.id)}
+        {@const tnotes = translated ? translationNotes(translated) : []}
         <article class:current={section.reference === reference} id={'original-section-' + section.reference}>
           <h3>{section.reference}</h3>
-          <p class="greek" lang="grc">{section.text}</p>
-          {#if notes.length}
+          {#if effectiveDisplay !== 'translation'}
+            <p class="greek" lang="grc">{section.text}</p>
+          {/if}
+          {#if notes.length && effectiveDisplay !== 'translation'}
             <details class="annotations">
               <summary>{ui.annotations} ({notes.length})</summary>
               <ul>
@@ -264,6 +394,26 @@
                 {/each}
               </ul>
             </details>
+          {/if}
+          {#if effectiveDisplay !== 'greek'}
+            <div class:parallel-translation={effectiveDisplay === 'parallel'}>
+              {#if translated}
+                <p class="translation-name">{TRANSLATION_LANGUAGES[translationEdition.language]} · {translationEdition.source.translator}</p>
+                <p class="translated-text" lang={translationEdition.language}>{translated.text}</p>
+                {#if tnotes.length}
+                  <details class="annotations">
+                    <summary>{ui.translationNotes} ({tnotes.length})</summary>
+                    <ol lang={translationEdition.language}>
+                      {#each tnotes as note}
+                        <li>{note}</li>
+                      {/each}
+                    </ol>
+                  </details>
+                {/if}
+              {:else}
+                <p class="note">{ui.missingTranslation}</p>
+              {/if}
+            </div>
           {/if}
         </article>
       {/each}
@@ -283,6 +433,19 @@
       <h3>{ui.attribution}</h3>
       <p lang="en">{edition.source.reuseNotice}</p>
     </details>
+    {#if translationEdition}
+      <details class="source">
+        <summary>{ui.translatedSource} · {translationEdition.source.translator} · {translationEdition.source.license}</summary>
+        <p>{ui.translationReadingNote}</p>
+        <p>{translationEdition.source.author} — {translationEdition.source.translator}. {translationEdition.source.edition}.</p>
+        <p>{ui.digitalRelease}: <a href={translationEdition.source.projectUrl} target="_blank" rel="noopener noreferrer">{translationEdition.source.digitalPublisher}</a>, {translationEdition.source.digitalRelease}.</p>
+        <p><a href={translationEdition.source.sourceUrl} target="_blank" rel="noopener noreferrer">{ui.originalFile}</a> · <a href={translationEdition.source.licenseUrl} target="_blank" rel="noopener noreferrer">{ui.licenseLink}</a></p>
+        <p class="source-id">{translationEdition.source.urn}</p>
+        <p class="source-id">{ui.checksum}: {translationEdition.source.sha256}</p>
+        <h3>{ui.attribution}</h3>
+        <p>{translationEdition.source.reuseNotice}</p>
+      </details>
+    {/if}
   {/if}
 </section>
 
@@ -308,6 +471,12 @@
   .reading article.current h3 { color: #315f85; }
   .reading h3 { margin: 0 0 10px; font: 600 0.9rem system-ui, sans-serif; color: #666; }
   .greek { margin: 0; font-family: Georgia, 'Times New Roman', serif; white-space: pre-line; font-size: 1.35rem; line-height: 1.9; overflow-wrap: anywhere; }
+  .translation-import { margin-top: 16px; }
+  .translation-controls { margin-top: 14px; }
+  .parallel-translation { border-top: 1px solid #e1e1e1; margin-top: 18px; padding-top: 12px; }
+  .translation-name { font: 600 0.85rem system-ui, sans-serif; color: #666; margin: 0 0 8px; }
+  .translated-text { margin: 0; font-family: Georgia, 'Times New Roman', serif; white-space: pre-line; font-size: 1.15rem; line-height: 1.65; overflow-wrap: anywhere; }
+  .annotations li { margin-bottom: 8px; line-height: 1.5; }
   .annotations { margin-top: 12px; color: #666; font-size: 0.9rem; }
   .source { border: 1px solid #ddd; padding: 16px; margin-top: 24px; border-radius: 10px; font-size: 0.9rem; line-height: 1.55; }
   .source-id { overflow-wrap: anywhere; font-size: 0.82rem; color: #666; }

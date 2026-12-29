@@ -90,6 +90,41 @@ export const resources = [
 
   // Plato - Republic - English translation
 
+  {
+    ...createResourceTemplate(),
+
+    id: 'plato.republic.shorey',
+    workId: 'plato.republic',
+    type: RESOURCE_TYPES.TRANSLATION,
+    titles: {
+      en: 'Paul Shorey translation',
+      fr: 'Traduction de Paul Shorey',
+      pt: 'Tradução de Paul Shorey'
+    },
+    language: 'eng',
+    contributors: ['Paul Shorey'],
+    edition: 'Plato in Twelve Volumes, vols. 5–6, 1935–1937 (printing)',
+    provenance: {
+      institution: 'Perseus Digital Library, Tufts University',
+      reference: 'urn:cts:greekLit:tlg0059.tlg030.perseus-eng2',
+      url: 'https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0059/tlg030/tlg0059.tlg030.perseus-eng2.xml'
+    },
+    rights: {
+      ...createResourceTemplate().rights,
+      status: RIGHTS_STATUS.OPEN_LICENSE,
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      verifiedDate: '2026-12-29',
+      evidenceUrl: 'https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0059/tlg030/tlg0059.tlg030.perseus-eng2.xml',
+      notes: 'The downloaded XML declares the 1935–1937 printing and CC BY-SA 4.0 digital licence. Credit Perseus and retain licence and source links.'
+    },
+    access: {
+      type: ACCESS_TYPES.EXTERNAL_LINK,
+      location: 'https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0059/tlg030/tlg0059.tlg030.perseus-eng2.xml'
+    }
+  },
+
+
 
   {
     ...createResourceTemplate(),
