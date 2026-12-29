@@ -472,6 +472,7 @@ import LibraryStorageTest from '#lib/great-books/LibraryStorageTest.svelte';
 import WorkDetails from '#lib/great-books/WorkDetails.svelte';
 import ResourceList from '#lib/great-books/ResourceList.svelte';
 import StudyLibrary from '#lib/great-books/StudyLibrary.svelte';
+import OriginalTextReader from '#lib/great-books/OriginalTextReader.svelte';
 import {
   historicalPeriods,
   getAuthorById
@@ -1256,7 +1257,7 @@ function changeVerse(direction) {
 
 {:else if screen === "resources"}
 
-  <main style="max-width: {selectedSectionId === 'study' ? 800 : 400}px; margin: 40px auto; padding: 24px; text-align: center;">
+  <main style="max-width: {(selectedSectionId === 'study' || (selectedSectionId === 'original' && selectedWorkId === 'plato.republic')) ? 800 : 400}px; margin: 40px auto; padding: 24px; text-align: center;">
 
     <button
       type="button"
@@ -1275,6 +1276,8 @@ function changeVerse(direction) {
 
 {#if selectedSectionId === 'study'}
   <StudyLibrary {currentLanguage} workId={selectedWorkId} />
+{:else if selectedSectionId === 'original' && selectedWorkId === 'plato.republic'}
+  <OriginalTextReader {currentLanguage} workId={selectedWorkId} />
 {/if}
 
 <ResourceList

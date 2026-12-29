@@ -67,7 +67,25 @@ export const resources = [
 
     language: 'grc',
     contributors: ['John Burnet'],
-    edition: 'Oxford, 1902'
+    edition: 'Platonis Opera, vol. IV, Oxford, Clarendon Press, 1905',
+    provenance: {
+      institution: 'Perseus Digital Library, Tufts University',
+      reference: 'urn:cts:greekLit:tlg0059.tlg030.perseus-grc2',
+      url: 'https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0059/tlg030/tlg0059.tlg030.perseus-grc2.xml'
+    },
+    rights: {
+      ...createResourceTemplate().rights,
+      status: RIGHTS_STATUS.OPEN_LICENSE,
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      verifiedDate: '2026-12-29',
+      evidenceUrl: 'https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0059/tlg030/tlg0059.tlg030.perseus-grc2.xml',
+      notes: 'The downloaded XML header identifies the 1905 print edition and CC BY-SA 4.0 digital licence. Credit Perseus and retain the licence for adaptations.'
+    },
+    access: {
+      type: ACCESS_TYPES.EXTERNAL_LINK,
+      location: 'https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0059/tlg030/tlg0059.tlg030.perseus-grc2.xml'
+    }
   },
 
   // Plato - Republic - English translation
